@@ -188,19 +188,31 @@ export const OrderProvider = ({ children }) => {
       }
     };
 
-    // Realtime listener
+    // Realtime listener with debugging logs
     const orderChannel = supabase.channel(`live-orders-${restaurant.id}`)
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'orders' },
-        (payload) => handleNewOrder(payload.new)
+        (payload) => {
+          console.log("Realtime order INSERT payload received:", payload);
+          handleNewOrder(payload.new);
+        }
       )
       .on(
         'postgres_changes',
         { event: 'UPDATE', schema: 'public', table: 'orders' },
-        (payload) => handleUpdateOrder(payload.new)
-      )
-      .subscribe();
+        (payload) => {
+          console.log("Realtime order UPDATE payload received:", payload);
+          handleUpdateOrder(payload.new);
+        }
+      );
+
+    orderChannel.subscribe((status, err) => {
+      console.log(`Realtime subscription status for restaurant ${restaurant.id}: ${status}`);
+      if (err) {
+        console.error("Realtime subscription error detail:", err);
+      }
+    });
 
     return () => {
       orderChannel.unsubscribe();
