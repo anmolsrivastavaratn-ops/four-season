@@ -188,6 +188,21 @@ export const OrderProvider = ({ children }) => {
       }
     };
 
+    const handleNewOrderItem = (newItem) => {
+      setOrders(prev => prev.map(order => {
+        if (order.id === newItem.order_id) {
+          const exists = order.items.some(i => i.id === newItem.id);
+          if (!exists) {
+            return {
+              ...order,
+              items: [...order.items, newItem]
+            };
+          }
+        }
+        return order;
+      }));
+    };
+
     // Realtime listener with debugging logs
     const orderChannel = supabase.channel(`live-orders-${restaurant.id}`)
       .on(
@@ -204,6 +219,14 @@ export const OrderProvider = ({ children }) => {
         (payload) => {
           console.log("Realtime order UPDATE payload received:", payload);
           handleUpdateOrder(payload.new);
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'order_items' },
+        (payload) => {
+          console.log("Realtime order_item INSERT payload received:", payload);
+          handleNewOrderItem(payload.new);
         }
       );
 
