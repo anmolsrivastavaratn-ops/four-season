@@ -1,0 +1,318 @@
+/* Fonts loaded via index.html link tag for faster rendering */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply font-sans bg-[#FFFDF9] text-stone-800 antialiased selection:bg-brand-500 selection:text-white overflow-x-hidden;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display font-semibold tracking-tight;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-dark-700/50 rounded-full hover:bg-dark-600/50 transition-colors;
+}
+
+/* Glassmorphism Classes */
+.glass-panel {
+  @apply bg-dark-900/60 backdrop-blur-glass border border-dark-800/50 shadow-glass-dark;
+}
+
+.glass-panel-light {
+  @apply bg-white/70 backdrop-blur-glass border border-white/20 shadow-glass-light;
+}
+
+.glass-input {
+  @apply bg-dark-900/40 border border-dark-800 rounded-xl px-4 py-3 text-slate-200 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition-all duration-200;
+}
+
+.glass-card {
+  @apply bg-dark-900/40 backdrop-blur-glass border border-dark-800/40 hover:border-dark-700/60 rounded-2xl p-6 transition-all duration-300;
+}
+
+/* Smooth Scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Loading Skeleton Shimmer */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, #FAF7F2 25%, #EFEBE4 37%, #FAF7F2 63%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hide scrollbar for IE, Edge and Firefox */
+.no-scrollbar {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+
+/* Global Print Styles for Thermal Invoices */
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  #printable-receipt, #printable-receipt * {
+    visibility: visible !important;
+  }
+  #printable-receipt {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 80mm !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    background: white !important;
+    color: black !important;
+  }
+  /* Fix parent element overflow/height clipping in print mode */
+  html, body, #root, .min-h-screen, main, [role="dialog"], .glass-panel, .glass-card, .fixed, .absolute, div {
+    overflow: visible !important;
+    max-height: none !important;
+    height: auto !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* Admin Console Light Theme Overrides */
+
+/* ===== GLOBAL FONT SCALING — Professional readable sizes across all admin pages ===== */
+.admin-light-override {
+  font-size: 15px !important;
+  line-height: 1.6 !important;
+  color: #292524 !important; /* stone-800 default */
+}
+
+.admin-light-override h1 {
+  font-size: 2rem !important;    /* 32px */
+}
+.admin-light-override h2 {
+  font-size: 1.75rem !important; /* 28px */
+}
+.admin-light-override h3 {
+  font-size: 1.35rem !important; /* ~22px */
+}
+.admin-light-override h4 {
+  font-size: 1.125rem !important; /* 18px */
+}
+.admin-light-override h5, 
+.admin-light-override h6 {
+  font-size: 1rem !important;    /* 16px */
+}
+
+.admin-light-override h1, 
+.admin-light-override h2, 
+.admin-light-override h3, 
+.admin-light-override h4, 
+.admin-light-override h5, 
+.admin-light-override h6 {
+  color: #DA291C !important; /* McDonald's Red headings */
+  font-weight: 850 !important;
+}
+
+/* Body text — paragraphs, labels, table cells */
+.admin-light-override p {
+  font-size: 0.95rem !important;  /* ~15px */
+  line-height: 1.65 !important;
+}
+
+.admin-light-override label {
+  font-size: 0.85rem !important;  /* ~14px */
+  font-weight: 700 !important;
+}
+
+.admin-light-override th {
+  font-size: 0.85rem !important;  /* ~14px */
+  font-weight: 800 !important;
+  letter-spacing: 0.04em !important;
+}
+
+.admin-light-override td {
+  font-size: 0.95rem !important;  /* ~15px */
+}
+
+.admin-light-override span:not(.animate-bounce):not(.animate-pulse) {
+  font-size: inherit !important;
+}
+
+.admin-light-override input,
+.admin-light-override textarea,
+.admin-light-override select {
+  font-size: 0.95rem !important; /* ~15px */
+}
+
+.admin-light-override button {
+  font-size: 0.875rem !important; /* 14px */
+}
+
+.admin-light-override label, 
+.admin-light-override th,
+.admin-light-override td,
+.admin-light-override p,
+.admin-light-override span:not(.animate-bounce):not(.animate-pulse) {
+  color: #292524 !important; /* stone-800 text */
+}
+
+.admin-light-override .text-slate-100,
+.admin-light-override .text-slate-205,
+.admin-light-override .text-slate-200,
+.admin-light-override .text-slate-300,
+.admin-light-override .text-gray-100,
+.admin-light-override .text-gray-200,
+.admin-light-override .text-white {
+  color: #1c1917 !important; /* stone-900 */
+}
+
+.admin-light-override .text-slate-400,
+.admin-light-override .text-slate-500,
+.admin-light-override .text-stone-400,
+.admin-light-override .text-gray-400 {
+  color: #57534e !important; /* stone-600 */
+}
+
+/* Background panel updates to flat borderless layout (removes rigid boxes vibe) */
+.admin-light-override .bg-dark-900,
+.admin-light-override .bg-dark-950,
+.admin-light-override .bg-dark-900\/20,
+.admin-light-override .bg-dark-900\/40,
+.admin-light-override .bg-dark-900\/60,
+.admin-light-override .glass-card,
+.admin-light-override .glass-panel {
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Make sure modal content cards are solid white and have shadows */
+.admin-light-override .fixed.inset-0 .bg-dark-900,
+.admin-light-override .fixed.inset-0 .bg-dark-950,
+.admin-light-override [role="dialog"] .bg-dark-900,
+.admin-light-override [role="dialog"] .bg-dark-950,
+.admin-light-override .modal-content,
+.admin-light-override [role="dialog"] {
+  background-color: #ffffff !important;
+  border: 1px solid #e7e5e4 !important;
+  box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1) !important;
+}
+
+/* Override dark translucent capsules (customer details, special instructions, order badges) to warm sand color */
+.admin-light-override .bg-dark-800,
+.admin-light-override .bg-dark-850,
+.admin-light-override .bg-dark-900\/20,
+.admin-light-override .bg-dark-900\/40,
+.admin-light-override .bg-dark-900\/60,
+.admin-light-override .bg-dark-950\/40,
+.admin-light-override .bg-dark-950\/60,
+.admin-light-override .bg-dark-950\/80,
+.admin-light-override .bg-amber-500\/5,
+.admin-light-override .bg-dark-950 {
+  background-color: #FAF7F2 !important;
+  border: 1px solid rgba(218, 41, 28, 0.08) !important;
+}
+
+.admin-light-override .border-dark-800,
+.admin-light-override .border-dark-700,
+.admin-light-override .border-stone-800,
+.admin-light-override .border-slate-800 {
+  border-color: rgba(218, 41, 28, 0.08) !important; /* Extremely soft red divider lines instead of hard borders */
+}
+
+.admin-light-override input, 
+.admin-light-override textarea, 
+.admin-light-override select,
+.admin-light-override .glass-input {
+  background-color: #ffffff !important;
+  border: 1px solid #d6d3d1 !important; /* stone-300 */
+  color: #1c1917 !important; /* stone-900 */
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+}
+
+.admin-light-override a.text-brand-400,
+.admin-light-override .text-brand-400,
+.admin-light-override span.text-brand-400 {
+  color: #d97706 !important; /* amber-600 */
+}
+
+/* Retain high-contrast white text for primary action elements and buttons */
+.admin-light-override a.bg-brand-500,
+.admin-light-override a.bg-brand-500 *,
+.admin-light-override .bg-brand-500,
+.admin-light-override .bg-brand-500 *,
+.admin-light-override .stat-card-yellow *,
+.admin-light-override .bg-brand-600,
+.admin-light-override .bg-brand-600 *,
+.admin-light-override .bg-emerald-500,
+.admin-light-override .bg-emerald-500 *,
+.admin-light-override .bg-rose-500,
+.admin-light-override .bg-rose-500 * {
+  color: #ffffff !important;
+}
+
+/* Specific corrections for metric numbers inside the red cards with yellow text */
+.admin-light-override .stat-card-yellow h3,
+.admin-light-override .stat-card-yellow h3 * {
+  color: #ffffff !important;
+}
+
+.admin-light-override .stat-card-yellow p,
+.admin-light-override .stat-card-yellow span,
+.admin-light-override .stat-card-yellow svg {
+  color: #FFC72C !important;
+}
+
+.admin-light-override .stat-card-yellow span.text-red-100\/80 {
+  color: rgba(254, 242, 242, 0.8) !important;
+}
+
+/* Exclude outline print button from global white button overrides */
+.admin-light-override button.btn-outline-print,
+.admin-light-override button.btn-outline-print *,
+.admin-light-override .btn-outline-print,
+.admin-light-override .btn-outline-print * {
+  color: #FFC72C !important;
+  border-color: #DA291C !important;
+  background-color: #ffffff !important;
+}
+
+.admin-light-override .btn-outline-print:hover {
+  background-color: #FFF9E0 !important;
+}
+
+/* Category Priority Badge Number color overrides to golden yellow */
+.admin-light-override .cat-priority-badge {
+  color: #FFC72C !important;
+}
