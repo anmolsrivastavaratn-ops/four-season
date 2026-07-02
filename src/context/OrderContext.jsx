@@ -180,12 +180,22 @@ export const OrderProvider = ({ children }) => {
         .select('*')
         .eq('order_id', updatedOrder.id);
 
-      setOrders(prev => prev.map(order => 
-        order.id === updatedOrder.id ? { ...order, ...updatedOrder, items: items || [] } : order
-      ));
-      if (updatedOrder.status === 'pending') {
-        playDingChime();
-      }
+      setOrders(prev => {
+        const prevOrder = prev.find(o => o.id === updatedOrder.id);
+        const wasNotPending = prevOrder && prevOrder.status !== 'pending';
+        
+        if (wasNotPending && updatedOrder.status === 'pending') {
+          playDingChime();
+          showToast(`Add-on items added for Table ${updatedOrder.table_number}!`, 'info');
+        } else if (updatedOrder.status === 'pending') {
+          // Play chime anyway for new pending orders
+          playDingChime();
+        }
+        
+        return prev.map(order => 
+          order.id === updatedOrder.id ? { ...order, ...updatedOrder, items: items || [] } : order
+        );
+      });
     };
 
     const handleNewOrderItem = (newItem) => {
