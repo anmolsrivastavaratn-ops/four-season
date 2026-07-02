@@ -232,6 +232,9 @@ CREATE POLICY "Admin Write for Offers" ON offers FOR ALL TO authenticated
 -- ORDERS
 CREATE POLICY "Public Insert for Orders" ON orders FOR INSERT WITH CHECK (true);
 CREATE POLICY "Public Select for Orders" ON orders FOR SELECT USING (true);
+CREATE POLICY "Public Update for Orders" ON orders FOR UPDATE 
+    USING (status IN ('pending', 'accepted'))
+    WITH CHECK (status = 'pending');
 CREATE POLICY "Admin Write for Orders" ON orders FOR ALL TO authenticated 
     USING (restaurant_id = get_current_user_restaurant_id())
     WITH CHECK (restaurant_id = get_current_user_restaurant_id());
