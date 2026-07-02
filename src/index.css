@@ -110,26 +110,26 @@ html {
 
 /* ===== GLOBAL FONT SCALING — Professional readable sizes across all admin pages ===== */
 .admin-light-override {
-  font-size: 15px !important;
-  line-height: 1.6 !important;
-  color: #292524 !important; /* stone-800 default */
+  font-size: 15px;
+  line-height: 1.6;
+  color: #292524; /* stone-800 default */
 }
 
 .admin-light-override h1 {
-  font-size: 2rem !important;    /* 32px */
+  font-size: 2rem;    /* 32px */
 }
 .admin-light-override h2 {
-  font-size: 1.75rem !important; /* 28px */
+  font-size: 1.75rem; /* 28px */
 }
 .admin-light-override h3 {
-  font-size: 1.35rem !important; /* ~22px */
+  font-size: 1.35rem; /* ~22px */
 }
 .admin-light-override h4 {
-  font-size: 1.125rem !important; /* 18px */
+  font-size: 1.125rem; /* 18px */
 }
 .admin-light-override h5, 
 .admin-light-override h6 {
-  font-size: 1rem !important;    /* 16px */
+  font-size: 1rem;    /* 16px */
 }
 
 .admin-light-override h1, 
@@ -138,51 +138,46 @@ html {
 .admin-light-override h4, 
 .admin-light-override h5, 
 .admin-light-override h6 {
-  color: #DA291C !important; /* McDonald's Red headings */
-  font-weight: 850 !important;
+  color: #DA291C; /* McDonald's Red headings */
+  font-weight: 850;
 }
 
 /* Body text — paragraphs, labels, table cells */
 .admin-light-override p {
-  font-size: 0.95rem !important;  /* ~15px */
-  line-height: 1.65 !important;
+  font-size: 0.95rem;  /* ~15px */
+  line-height: 1.65;
 }
 
 .admin-light-override label {
-  font-size: 0.85rem !important;  /* ~14px */
-  font-weight: 700 !important;
+  font-size: 0.85rem;  /* ~14px */
+  font-weight: 700;
 }
 
 .admin-light-override th {
-  font-size: 0.85rem !important;  /* ~14px */
-  font-weight: 800 !important;
-  letter-spacing: 0.04em !important;
+  font-size: 0.85rem;  /* ~14px */
+  font-weight: 800;
+  letter-spacing: 0.04em;
 }
 
 .admin-light-override td {
-  font-size: 0.95rem !important;  /* ~15px */
-}
-
-.admin-light-override span:not(.animate-bounce):not(.animate-pulse) {
-  font-size: inherit !important;
+  font-size: 0.95rem;  /* ~15px */
 }
 
 .admin-light-override input,
 .admin-light-override textarea,
 .admin-light-override select {
-  font-size: 0.95rem !important; /* ~15px */
+  font-size: 0.95rem; /* ~15px */
 }
 
 .admin-light-override button {
-  font-size: 0.875rem !important; /* 14px */
+  font-size: 0.875rem; /* 14px */
 }
 
 .admin-light-override label, 
 .admin-light-override th,
 .admin-light-override td,
-.admin-light-override p,
-.admin-light-override span:not(.animate-bounce):not(.animate-pulse) {
-  color: #292524 !important; /* stone-800 text */
+.admin-light-override p {
+  color: #292524; /* stone-800 text */
 }
 
 .admin-light-override .text-slate-100,
