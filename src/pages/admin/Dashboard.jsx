@@ -61,14 +61,14 @@ const Dashboard = () => {
       allOrders.forEach(o => {
         const dateStr = new Date(o.created_at).toLocaleString();
         const row = [
-          o.id,
+          `"${o.id}"`,
           o.table_number,
           `"${(o.customer_name || '').replace(/"/g, '""')}"`,
-          o.customer_phone || '',
+          o.customer_phone ? `="${o.customer_phone}"` : '""',
           o.status,
           o.total_amount,
           `"${(o.special_instructions || '').replace(/"/g, '""')}"`,
-          dateStr
+          `"${dateStr}"`
         ];
         csvRows.push(row.join(","));
       });
