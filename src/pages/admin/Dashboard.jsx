@@ -64,7 +64,7 @@ const Dashboard = () => {
           `"${o.id}"`,
           o.table_number,
           `"${(o.customer_name || '').replace(/"/g, '""')}"`,
-          o.customer_phone ? `="${o.customer_phone}"` : '""',
+          o.customer_phone ? `"\\t${o.customer_phone}"` : '""',
           o.status,
           o.total_amount,
           `"${(o.special_instructions || '').replace(/"/g, '""')}"`,
