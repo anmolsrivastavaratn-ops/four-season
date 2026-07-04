@@ -331,15 +331,7 @@ const QRGenerator = () => {
                       />
                     </div>
 
-                    <a 
-                      href={qrValue} 
-                      target="_blank" 
-                      rel="noreferrer"
-                      className="text-[11px] text-brand-400 hover:text-brand-300 hover:underline truncate w-full font-mono bg-dark-950/80 px-2 py-1.5 rounded border border-dark-850 cursor-pointer text-center block mt-1"
-                      title="Click to open menu in new tab"
-                    >
-                      Test Menu Link
-                    </a>
+
                   </div>
 
                   {/* Actions Tray */}
