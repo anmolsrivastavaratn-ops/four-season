@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useOrders } from '../../context/OrderContext';
 import { useAuth } from '../../context/AuthContext';
 import { PageLoader } from '../../components/LoadingSpinner';
@@ -25,13 +25,29 @@ const Orders = () => {
   const [kotOrder, setKotOrder] = useState(null);
   const [applyGST, setApplyGST] = useState(false);
 
+  useEffect(() => {
+    // Automatically close the print modals after the browser print dialog is closed
+    const handleAfterPrint = () => {
+      setKotOrder(null);
+      setPrintOrder(null);
+    };
+    window.addEventListener('afterprint', handleAfterPrint);
+    return () => window.removeEventListener('afterprint', handleAfterPrint);
+  }, []);
+
   const handleOpenPrint = (order) => {
     setPrintOrder(order);
     setApplyGST(false); // Default to no GST as requested (user must select it if they want to add GST)
+    setTimeout(() => {
+      window.print();
+    }, 150);
   };
 
   const handleOpenKOT = (order) => {
     setKotOrder(order);
+    setTimeout(() => {
+      window.print();
+    }, 150);
   };
 
   const tabs = [
@@ -232,7 +248,10 @@ const Orders = () => {
                           <X className="w-4 h-4" />
                         </button>
                         <button
-                          onClick={() => updateOrderStatus(order.id, 'accepted')}
+                          onClick={() => {
+                            updateOrderStatus(order.id, 'accepted');
+                            handleOpenKOT(order);
+                          }}
                           className="px-4 py-2.5 rounded-xl bg-brand-500 text-dark-950 font-bold text-xs hover:bg-brand-400 flex items-center gap-1.5 shadow-lg shadow-brand-500/10"
                         >
                           <Check className="w-4.5 h-4.5 stroke-[2.5]" />
