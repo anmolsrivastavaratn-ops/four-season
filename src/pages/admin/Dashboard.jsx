@@ -16,6 +16,7 @@ import {
   Download
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import * as XLSX from 'xlsx';
 
 const Dashboard = () => {
   const { orders, loadingOrders, refreshOrders } = useOrders();
@@ -24,7 +25,7 @@ const Dashboard = () => {
   const [purging, setPurging] = useState(false);
 
   const handleDownloadAndPurge = async () => {
-    if (!window.confirm("WARNING: This will download a CSV report of all historical sales, and then delete all orders older than 30 days from the database to free up storage space. Do you want to proceed?")) {
+    if (!window.confirm("WARNING: This will download an Excel report of all historical sales, and then delete all orders older than 60 days from the database to free up storage space. Do you want to proceed?")) {
       return;
     }
 
@@ -54,48 +55,48 @@ const Dashboard = () => {
         return;
       }
 
-      // 2. Generate CSV Content
-      const headers = ["Order ID", "Table", "Customer Name", "Phone", "Status", "Amount", "Special Instructions", "Date"];
-      const csvRows = [headers.join(",")];
+      // 2. Generate Excel Content
+      const excelData = allOrders.map(o => ({
+        "Order ID": o.id,
+        "Table": o.table_number,
+        "Customer Name": o.customer_name || '',
+        "Phone": o.customer_phone || '',
+        "Status": o.status,
+        "Amount": o.total_amount,
+        "Special Instructions": o.special_instructions || '',
+        "Date": new Date(o.created_at).toLocaleString()
+      }));
 
-      allOrders.forEach(o => {
-        const dateStr = new Date(o.created_at).toLocaleString();
-        const row = [
-          `"${o.id}"`,
-          o.table_number,
-          `"${(o.customer_name || '').replace(/"/g, '""')}"`,
-          o.customer_phone ? `"\\t${o.customer_phone}"` : '""',
-          o.status,
-          o.total_amount,
-          `"${(o.special_instructions || '').replace(/"/g, '""')}"`,
-          `"${dateStr}"`
-        ];
-        csvRows.push(row.join(","));
-      });
+      const worksheet = XLSX.utils.json_to_sheet(excelData);
+      
+      // Set column widths
+      worksheet['!cols'] = [
+        { wch: 40 }, // Order ID
+        { wch: 10 }, // Table
+        { wch: 20 }, // Customer Name
+        { wch: 15 }, // Phone
+        { wch: 12 }, // Status
+        { wch: 10 }, // Amount
+        { wch: 30 }, // Special Instructions
+        { wch: 25 }, // Date
+      ];
 
-      const csvContent = csvRows.join("\n");
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Sales Report");
 
       // 3. Trigger Download
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.setAttribute("href", url);
-      link.setAttribute("download", `sales_report_${restaurant.slug || 'orders'}_${new Date().toISOString().slice(0,10)}.csv`);
-      link.style.visibility = 'hidden';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      XLSX.writeFile(workbook, `sales_report_${restaurant.slug || 'orders'}_${new Date().toISOString().slice(0,10)}.xlsx`);
 
-      // 4. Purge orders older than 30 days
-      const thirtyDaysAgo = new Date();
-      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-      const thirtyDaysAgoStr = thirtyDaysAgo.toISOString();
+      // 4. Purge orders older than 60 days
+      const sixtyDaysAgo = new Date();
+      sixtyDaysAgo.setDate(sixtyDaysAgo.getDate() - 60);
+      const sixtyDaysAgoStr = sixtyDaysAgo.toISOString();
 
       const { error: deleteErr } = await supabase
         .from('orders')
         .delete()
         .eq('restaurant_id', restaurant.id)
-        .lt('created_at', thirtyDaysAgoStr);
+        .lt('created_at', sixtyDaysAgoStr);
 
       if (deleteErr) throw deleteErr;
 
@@ -142,6 +143,14 @@ const Dashboard = () => {
     };
   }, [orders]);
 
+  // Calculate if we are in the last 3 days of the month
+  const isEndOfMonth = useMemo(() => {
+    const today = new Date();
+    const lastDayOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+    const daysLeft = lastDayOfMonth.getDate() - today.getDate();
+    return daysLeft <= 2; // Today + 2 days = 3 days
+  }, []);
+
   if (loadingOrders) {
     return (
       <div className="space-y-8">
@@ -177,6 +186,32 @@ const Dashboard = () => {
           <span>Supabase Live Sync Active</span>
         </div>
       </div>
+
+      {isEndOfMonth && (
+        <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-amber-500/20 text-amber-500 rounded-lg shrink-0">
+              <Clock className="w-5 h-5" />
+            </div>
+            <div>
+              <h4 className="text-sm font-bold text-amber-500">End of Month Reminder</h4>
+              <p className="text-xs text-amber-500/80">Please download your 2-month sales report before the old records are automatically cleared.</p>
+            </div>
+          </div>
+          <button
+            onClick={handleDownloadAndPurge}
+            disabled={purging}
+            className="shrink-0 px-4 py-2 bg-amber-500 hover:bg-amber-400 text-dark-950 font-bold text-xs rounded-lg transition-colors flex items-center gap-2"
+          >
+            {purging ? (
+              <div className="w-3.5 h-3.5 border-2 border-dark-950/20 border-t-dark-950 rounded-full animate-spin" />
+            ) : (
+              <Download className="w-3.5 h-3.5" />
+            )}
+            <span>Download Now</span>
+          </button>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
         <StatCard 
@@ -270,7 +305,7 @@ const Dashboard = () => {
           <div className="glass-card flex flex-col gap-4 border border-dark-800/40 p-5">
             <div className="space-y-1">
               <h4 className="text-sm font-bold text-slate-200">Export & Clean Storage</h4>
-              <p className="text-xs text-slate-400">Download a CSV spreadsheet of all sales, and clear orders older than 1 month from Supabase to free up database limits.</p>
+              <p className="text-xs text-slate-400">Download an Excel spreadsheet of all sales, and clear orders older than 2 months from Supabase to free up database limits.</p>
             </div>
             
             <button

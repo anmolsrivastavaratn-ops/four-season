@@ -335,15 +335,7 @@ const QRGenerator = () => {
                   </div>
 
                   {/* Actions Tray */}
-                  <div className="grid grid-cols-3 gap-2 w-full mt-4">
-                    <button
-                      onClick={() => window.open(getQRValue(table), '_blank')}
-                      className="py-2.5 px-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-dark-950 transition-colors text-[10px] font-bold flex flex-col items-center justify-center gap-1 shadow-lg"
-                      title="Open Menu in new tab"
-                    >
-                      <QrCode className="w-3.5 h-3.5" />
-                      <span>Test</span>
-                    </button>
+                  <div className="grid grid-cols-2 gap-2 w-full mt-4">
                     <button
                       onClick={() => downloadQR(table.table_number)}
                       className="py-2.5 px-2 rounded-xl bg-dark-800 hover:bg-dark-700 text-slate-200 transition-colors text-[10px] font-bold flex flex-col items-center justify-center gap-1 border border-dark-700"
