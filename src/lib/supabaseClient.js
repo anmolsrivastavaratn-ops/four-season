@@ -11,4 +11,11 @@ if (!supabaseUrl || !supabaseAnonKey) {
 export const isMock = false;
 
 // Export only the real Supabase client
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true,
+    storage: window.localStorage
+  }
+});
