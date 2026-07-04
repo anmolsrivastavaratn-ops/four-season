@@ -737,7 +737,7 @@ const Menu = () => {
 
           {/* Title */}
           <div className="space-y-2">
-            <h1 className="text-2xl font-black font-display text-[#DA291C] tracking-tight uppercase">Smart QR Menu</h1>
+            <h1 className="text-2xl font-black font-display text-[#DA291C] tracking-tight uppercase">ScanKaro Eats</h1>
             <p className="text-[10px] text-[#DA291C]/70 font-bold uppercase tracking-widest">Exclusive QR Dining Experience</p>
           </div>
 
@@ -830,7 +830,7 @@ const Menu = () => {
                   transition={{ delay: 0.3, duration: 0.5 }}
                   className="text-2xl font-black font-display text-white tracking-tight uppercase"
                 >
-                  {restaurant?.name || "Smart QR Menu"}
+                  {restaurant?.name || "ScanKaro Eats"}
                 </motion.h1>
                 <motion.p
                   initial={{ opacity: 0 }}
@@ -1160,7 +1160,7 @@ const Menu = () => {
           {/* Footer Copyright */}
           <div className="border-t border-orange-100/30 pt-6 text-[10px] text-stone-500">
             <p>© {new Date().getFullYear()} {restaurant.name}. All rights reserved.</p>
-            <p className="mt-1">Powered by Smart QR Menu</p>
+            <p className="mt-1">Powered by ScanKaro Eats</p>
           </div>
         </div>
       </footer>

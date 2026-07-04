@@ -231,7 +231,7 @@ const QRGenerator = () => {
         </head>
         <body>
           <div class="card">
-            <div class="logo-text">Smart QR Menu</div>
+            <div class="logo-text">ScanKaro Eats</div>
             <div class="rest-name">${restaurant.name}</div>
             
             <div class="table-badge">TABLE ${table.table_number}</div>

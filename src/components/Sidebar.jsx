@@ -50,7 +50,7 @@ const Sidebar = () => {
             <span className="font-display font-extrabold text-white text-lg">S</span>
           </div>
           <div>
-            <h1 className="font-display font-black text-stone-900 tracking-tight leading-none text-base">Smart QR Menu</h1>
+            <h1 className="font-display font-black text-stone-900 tracking-tight leading-none text-base">ScanKaro Eats</h1>
             <p className="text-[10px] text-stone-500 uppercase tracking-widest mt-1 font-bold">Restaurant SaaS</p>
           </div>
         </div>
@@ -144,7 +144,7 @@ const Sidebar = () => {
           <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-brand-500 to-brand-400 flex items-center justify-center">
             <span className="font-display font-extrabold text-white text-sm">S</span>
           </div>
-          <span className="font-display font-bold text-stone-900 text-sm">Smart QR Menu</span>
+          <span className="font-display font-bold text-stone-900 text-sm">ScanKaro Eats</span>
         </div>
         
         <div className="flex items-center gap-3">
