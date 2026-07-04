@@ -16,8 +16,8 @@ const Login = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-dark-950 flex flex-col items-center justify-center">
-        <div className="w-12 h-12 border-4 border-brand-500 border-t-brand-400 rounded-full animate-spin" />
+      <div className="min-h-screen bg-[#FFFDF9] flex flex-col items-center justify-center">
+        <div className="w-12 h-12 border-4 border-[#FFC72C] border-t-[#DA291C] rounded-full animate-spin" />
       </div>
     );
   }
@@ -66,10 +66,10 @@ del %SCRIPT%`;
   };
 
   return (
-    <div className="min-h-screen bg-dark-950 flex items-center justify-center p-6 relative overflow-hidden">
+    <div className="min-h-screen bg-[#FFFDF9] flex items-center justify-center p-6 relative overflow-hidden">
       {/* Background Decorative Glows */}
-      <div className="absolute top-1/4 left-1/4 w-[450px] h-[450px] bg-brand-500/10 rounded-full blur-3xl" />
-      <div className="absolute bottom-1/4 right-1/4 w-[450px] h-[450px] bg-purple-500/10 rounded-full blur-3xl" />
+      <div className="absolute top-1/4 left-1/4 w-[450px] h-[450px] bg-[#FFC72C]/20 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute bottom-1/4 right-1/4 w-[450px] h-[450px] bg-[#DA291C]/10 rounded-full blur-[120px] pointer-events-none" />
 
       <motion.div
         initial={{ opacity: 0, y: 30 }}
@@ -78,30 +78,36 @@ del %SCRIPT%`;
         className="w-full max-w-md relative z-10"
       >
         <div className="text-center mb-8">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-brand-600 to-amber-400 flex items-center justify-center shadow-lg shadow-brand-500/20 mx-auto mb-4">
-            <span className="font-display font-black text-dark-950 text-2xl">S</span>
+          <div className="w-24 h-24 rounded-full bg-white shadow-xl shadow-[#DA291C]/10 border-4 border-white flex items-center justify-center overflow-hidden mx-auto mb-4 relative">
+            <img src="/logo.png" alt="ScanKaro Eats Logo" className="w-full h-full object-cover" onError={(e) => {
+              e.target.style.display = 'none';
+              e.target.nextSibling.style.display = 'flex';
+            }} />
+            <div className="hidden absolute inset-0 bg-[#FFC72C] flex-col items-center justify-center font-display text-white">
+              <span className="font-black text-4xl">S</span>
+            </div>
           </div>
-          <h1 className="text-3xl font-black font-display text-transparent bg-clip-text bg-gradient-to-r from-brand-400 to-amber-400 tracking-tight mb-1">
-            SCAN करो EATS
+          <h1 className="text-3xl font-black font-display text-[#DA291C] tracking-tight mb-1 uppercase">
+            ScanKaro Eats
           </h1>
-          <h2 className="text-xl font-bold font-display text-slate-100 tracking-tight">Welcome Back</h2>
-          <p className="text-sm text-slate-400 mt-1">Manage your digital QR menu and live orders</p>
+          <h2 className="text-xl font-bold font-display text-stone-900 tracking-tight">Welcome Back</h2>
+          <p className="text-sm text-stone-500 mt-1 font-medium">Manage your digital QR menu and live orders</p>
         </div>
 
-        <div className="glass-panel rounded-3xl p-8 border border-dark-800/80 shadow-2xl relative">
+        <div className="bg-white rounded-3xl p-8 border border-stone-200/60 shadow-xl shadow-[#DA291C]/5 relative">
           <form onSubmit={handleSubmit} className="space-y-5">
             {/* Email Field */}
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-slate-400 uppercase tracking-widest">Email Address</label>
+              <label className="block text-xs font-bold text-stone-500 uppercase tracking-widest">Email Address</label>
               <div className="relative">
-                <Mail className="absolute left-3.5 top-3.5 text-slate-500 w-5 h-5" />
+                <Mail className="absolute left-3.5 top-3.5 text-stone-400 w-5 h-5" />
                 <input
                   type="email"
                   placeholder="e.g. owner@restaurant.com"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-11 glass-input"
+                  className="w-full pl-11 py-3 text-sm bg-stone-50 border border-stone-200 rounded-xl text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#DA291C]/20 focus:border-[#DA291C] placeholder:text-stone-400 font-medium transition-all"
                 />
               </div>
             </div>
@@ -109,18 +115,18 @@ del %SCRIPT%`;
             {/* Password Field */}
             <div className="space-y-1.5">
               <div className="flex justify-between items-center">
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-widest">Password</label>
-                <a href="#/forgot-password" className="text-xs text-brand-400 hover:underline">Forgot password?</a>
+                <label className="block text-xs font-bold text-stone-500 uppercase tracking-widest">Password</label>
+                <a href="#/forgot-password" className="text-xs font-bold text-[#DA291C] hover:underline">Forgot password?</a>
               </div>
               <div className="relative">
-                <Lock className="absolute left-3.5 top-3.5 text-slate-500 w-5 h-5" />
+                <Lock className="absolute left-3.5 top-3.5 text-stone-400 w-5 h-5" />
                 <input
                   type="password"
                   placeholder="••••••••"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-11 glass-input"
+                  className="w-full pl-11 py-3 text-sm bg-stone-50 border border-stone-200 rounded-xl text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#DA291C]/20 focus:border-[#DA291C] placeholder:text-stone-400 font-medium transition-all"
                 />
               </div>
             </div>
@@ -129,10 +135,10 @@ del %SCRIPT%`;
             <button
               type="submit"
               disabled={loadingForm}
-              className="w-full py-4 bg-gradient-to-tr from-brand-600 to-amber-500 hover:from-brand-500 hover:to-amber-400 text-dark-950 font-bold text-base rounded-2xl flex items-center justify-center gap-2 shadow-xl shadow-brand-500/10 transition-all active:scale-95 disabled:opacity-50"
+              className="w-full py-4 mt-2 bg-gradient-to-r from-[#DA291C] to-[#E83C2F] hover:from-[#C21E14] hover:to-[#DA291C] text-white font-black font-display tracking-wide text-base rounded-2xl flex items-center justify-center gap-2 shadow-xl shadow-red-600/20 transition-all active:scale-95 disabled:opacity-70 disabled:active:scale-100"
             >
               {loadingForm ? (
-                <div className="w-5 h-5 border-2 border-dark-950/20 border-t-dark-950 rounded-full animate-spin" />
+                <div className="w-5 h-5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
               ) : (
                 <>
                   <LogIn className="w-5 h-5" />
@@ -143,25 +149,25 @@ del %SCRIPT%`;
           </form>
         </div>
 
-        <p className="text-center text-sm text-slate-400 mt-6">
-          New to SCAN करो EATS?{' '}
-          <Link to="/register" className="text-brand-400 hover:underline font-semibold">
+        <p className="text-center text-sm font-medium text-stone-500 mt-6">
+          New to ScanKaro Eats?{' '}
+          <Link to="/register" className="text-[#DA291C] hover:underline font-bold">
             Create an Account
           </Link>
         </p>
 
         {/* 1-Click Print Installer for Restaurants */}
-        <div className="mt-8 pt-8 border-t border-dark-800 text-center">
-          <p className="text-xs font-semibold text-slate-500 uppercase tracking-widest mb-3">Restaurant PC Setup</p>
+        <div className="mt-8 pt-8 border-t border-stone-200/60 text-center">
+          <p className="text-[11px] font-bold text-stone-400 uppercase tracking-widest mb-3">Restaurant PC Setup</p>
           <button 
             type="button"
             onClick={handleDownloadPrintSetup}
-            className="inline-flex items-center justify-center w-full gap-2 px-4 py-3 bg-dark-900 hover:bg-dark-800 border border-dark-700 rounded-xl text-sm font-semibold text-slate-300 transition-colors shadow-sm"
+            className="inline-flex items-center justify-center w-full gap-2 px-4 py-3 bg-white hover:bg-stone-50 border border-stone-200 rounded-xl text-sm font-bold text-stone-700 transition-colors shadow-sm"
           >
-            <Download className="w-4 h-4 text-sky-400" />
-            <span>Install SCAN करो EATS Desktop App</span>
+            <Download className="w-4 h-4 text-[#DA291C]" />
+            <span>Install Desktop App</span>
           </button>
-          <p className="text-[10px] text-slate-500 mt-2">Download this 1-click shortcut on your reception PC for true silent KOT printing.</p>
+          <p className="text-[10px] text-stone-400 font-medium mt-2 leading-relaxed">Download this 1-click shortcut on your reception PC for true silent KOT printing.</p>
         </div>
       </motion.div>
     </div>
