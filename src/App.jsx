@@ -11,6 +11,7 @@ import { CartProvider } from './context/CartContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import Sidebar from './components/Sidebar';
 import { PageLoader } from './components/LoadingSpinner';
+import ErrorBoundary from './components/ErrorBoundary';
 
 // Customer Pages
 import Menu from './pages/customer/Menu';
@@ -45,51 +46,53 @@ function App() {
   return (
     <ToastProvider>
       <AuthProvider>
-        <Router>
-          <Suspense fallback={<PageLoader message="Loading page..." />}>
-            <Routes>
-              {/* PUBLIC AUTHENTICATION ROUTES */}
-              <Route path="/login" element={<Login />} />
-              <Route path="/register" element={<Register />} />
+        <ErrorBoundary>
+          <Router>
+            <Suspense fallback={<PageLoader message="Loading page..." />}>
+              <Routes>
+                {/* PUBLIC AUTHENTICATION ROUTES */}
+                <Route path="/login" element={<Login />} />
+                <Route path="/register" element={<Register />} />
 
-              {/* CUSTOMER DIGITAL MENU ROUTE (Cart & Checkout logic active) */}
-              <Route 
-                path="/menu/:slug" 
-                element={
-                  <CartProvider>
-                    <Menu />
-                  </CartProvider>
-                } 
-              />
+                {/* CUSTOMER DIGITAL MENU ROUTE (Cart & Checkout logic active) */}
+                <Route 
+                  path="/menu/:slug" 
+                  element={
+                    <CartProvider>
+                      <Menu />
+                    </CartProvider>
+                  } 
+                />
 
-              {/* PROTECTED RESTAURANT ADMIN DASHBOARD ROUTES */}
-              <Route
-                path="/admin"
-                element={
-                  <ProtectedRoute>
-                    <OrderProvider>
-                      <AdminLayout />
-                    </OrderProvider>
-                  </ProtectedRoute>
-                }
-              >
-                <Route index element={<Navigate to="/admin/dashboard" replace />} />
-                <Route path="dashboard" element={<Dashboard />} />
-                <Route path="orders" element={<Orders />} />
-                <Route path="menu" element={<MenuManagement />} />
-                <Route path="categories" element={<Categories />} />
-                <Route path="tables" element={<QRGenerator />} />
-                <Route path="loyalty" element={<LoyaltyOffers />} />
-                <Route path="profile" element={<Profile />} />
-                <Route path="settings" element={<Settings />} />
-              </Route>
+                {/* PROTECTED RESTAURANT ADMIN DASHBOARD ROUTES */}
+                <Route
+                  path="/admin"
+                  element={
+                    <ProtectedRoute>
+                      <OrderProvider>
+                        <AdminLayout />
+                      </OrderProvider>
+                    </ProtectedRoute>
+                  }
+                >
+                  <Route index element={<Navigate to="/admin/dashboard" replace />} />
+                  <Route path="dashboard" element={<Dashboard />} />
+                  <Route path="orders" element={<Orders />} />
+                  <Route path="menu" element={<MenuManagement />} />
+                  <Route path="categories" element={<Categories />} />
+                  <Route path="tables" element={<QRGenerator />} />
+                  <Route path="loyalty" element={<LoyaltyOffers />} />
+                  <Route path="profile" element={<Profile />} />
+                  <Route path="settings" element={<Settings />} />
+                </Route>
 
-              {/* DEFAULT REDIRECT ROOT */}
-              <Route path="/" element={<Navigate to="/login" replace />} />
-              <Route path="*" element={<Navigate to="/login" replace />} />
-            </Routes>
-          </Suspense>
-        </Router>
+                {/* DEFAULT REDIRECT ROOT */}
+                <Route path="/" element={<Navigate to="/login" replace />} />
+                <Route path="*" element={<Navigate to="/login" replace />} />
+              </Routes>
+            </Suspense>
+          </Router>
+        </ErrorBoundary>
       </AuthProvider>
     </ToastProvider>
   );

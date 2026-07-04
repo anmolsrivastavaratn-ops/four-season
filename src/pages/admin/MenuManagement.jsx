@@ -28,6 +28,7 @@ const MenuManagement = () => {
   const [categoryId, setCategoryId] = useState('');
   const [description, setDescription] = useState('');
   const [price, setPrice] = useState('');
+  const [variants, setVariants] = useState([]);
   const [isAvailable, setIsAvailable] = useState(true);
   const [submitting, setSubmitting] = useState(false);
 
@@ -89,6 +90,7 @@ const MenuManagement = () => {
     setCategoryId(categories[0]?.id || '');
     setDescription('');
     setPrice('');
+    setVariants([]);
     setIsAvailable(true);
     setIsModalOpen(true);
   };
@@ -99,21 +101,27 @@ const MenuManagement = () => {
     setCategoryId(item.category_id);
     setDescription(item.description || '');
     setPrice(item.price.toString());
+    setVariants(item.variants || []);
     setIsAvailable(item.is_available);
     setIsModalOpen(true);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!name || !categoryId || !price || !restaurant) return;
+    if (!name || !categoryId || !restaurant) return;
+    if (variants.length === 0 && !price) return;
     setSubmitting(true);
 
     const priceNum = parseFloat(price);
-    if (isNaN(priceNum) || priceNum < 0) {
+    if (variants.length === 0 && (isNaN(priceNum) || priceNum < 0)) {
       showToast('Please enter a valid positive price.', 'warning');
       setSubmitting(false);
       return;
     }
+
+    const finalPrice = variants.length > 0 
+      ? Math.min(...variants.map(v => parseFloat(v.price) || 0))
+      : priceNum;
 
     try {
       if (editItem) {
@@ -124,7 +132,8 @@ const MenuManagement = () => {
             category_id: categoryId,
             name,
             description,
-            price: priceNum,
+            price: finalPrice,
+            variants,
             is_available: isAvailable
           })
           .eq('id', editItem.id);
@@ -140,7 +149,8 @@ const MenuManagement = () => {
             category_id: categoryId,
             name,
             description,
-            price: priceNum,
+            price: finalPrice,
+            variants,
             is_available: isAvailable
           });
 
@@ -324,6 +334,7 @@ const MenuManagement = () => {
                           <div className="space-y-0.5">
                             <p className="text-[10px] text-stone-500 font-bold uppercase tracking-wider">Price</p>
                             <p className="text-base font-black text-[#DA291C]">
+                              {item.variants?.length > 0 && <span className="text-xs text-stone-500 font-medium">From </span>}
                               {settings?.currency === 'USD' ? '$' : '₹'}{item.price.toFixed(2)}
                             </p>
                           </div>
@@ -419,6 +430,7 @@ const MenuManagement = () => {
                         <div className="space-y-0.5">
                           <p className="text-[10px] text-stone-500 font-bold uppercase tracking-wider">Price</p>
                           <p className="text-base font-black text-[#DA291C]">
+                            {item.variants?.length > 0 && <span className="text-xs text-stone-500 font-medium">From </span>}
                             {settings?.currency === 'USD' ? '$' : '₹'}{item.price.toFixed(2)}
                           </p>
                         </div>
@@ -504,18 +516,80 @@ const MenuManagement = () => {
           </div>
 
           <div>
-            {/* Price */}
-            <div>
-              <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Price</label>
-              <input
-                type="number"
-                step="0.01"
-                placeholder="e.g. 12.99"
-                required
-                value={price}
-                onChange={(e) => setPrice(e.target.value)}
-                className="w-full text-sm p-3 bg-dark-950 border border-dark-800 rounded-xl text-slate-200 focus:outline-none focus:ring-1 focus:ring-brand-500 focus:border-brand-500"
-              />
+            {/* Price (Hidden if variants exist) */}
+            {variants.length === 0 && (
+              <div className="mb-4">
+                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Base Price</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  placeholder="e.g. 12.99"
+                  required={variants.length === 0}
+                  value={price}
+                  onChange={(e) => setPrice(e.target.value)}
+                  className="w-full text-sm p-3 bg-dark-950 border border-dark-800 rounded-xl text-slate-200 focus:outline-none focus:ring-1 focus:ring-brand-500 focus:border-brand-500"
+                />
+              </div>
+            )}
+
+            {/* Variants Section */}
+            <div className="bg-dark-950/60 p-4 border border-dark-800 rounded-xl mb-4">
+              <div className="flex items-center justify-between mb-3">
+                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Sizes / Variations</label>
+                <button
+                  type="button"
+                  onClick={() => setVariants([...variants, { name: '', price: '' }])}
+                  className="text-xs text-brand-500 hover:text-brand-400 font-bold flex items-center gap-1"
+                >
+                  <Plus className="w-3 h-3" /> Add Variant
+                </button>
+              </div>
+              
+              {variants.length === 0 ? (
+                <p className="text-xs text-slate-500">No variations added. Using base price.</p>
+              ) : (
+                <div className="space-y-2">
+                  {variants.map((v, i) => (
+                    <div key={i} className="flex gap-2 items-center">
+                      <input
+                        type="text"
+                        placeholder="Name (e.g. Half, Full)"
+                        required
+                        value={v.name}
+                        onChange={(e) => {
+                          const newV = [...variants];
+                          newV[i].name = e.target.value;
+                          setVariants(newV);
+                        }}
+                        className="flex-1 text-sm p-2 bg-dark-950 border border-dark-800 rounded-lg text-slate-200 focus:outline-none focus:ring-1 focus:ring-brand-500 focus:border-brand-500"
+                      />
+                      <input
+                        type="number"
+                        step="0.01"
+                        placeholder="Price"
+                        required
+                        value={v.price}
+                        onChange={(e) => {
+                          const newV = [...variants];
+                          newV[i].price = e.target.value;
+                          setVariants(newV);
+                        }}
+                        className="w-24 text-sm p-2 bg-dark-950 border border-dark-800 rounded-lg text-slate-200 focus:outline-none focus:ring-1 focus:ring-brand-500 focus:border-brand-500"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const newV = variants.filter((_, idx) => idx !== i);
+                          setVariants(newV);
+                        }}
+                        className="p-2 text-rose-500 hover:bg-rose-500/10 rounded-lg transition-colors"
+                      >
+                        <Trash className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 

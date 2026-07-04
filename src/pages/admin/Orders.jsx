@@ -187,7 +187,14 @@ const Orders = () => {
                         return (
                           <div key={item.id} className={`flex justify-between text-sm items-center py-2.5 transition-all ${isExtra ? 'bg-amber-500/5 rounded-xl px-3 border border-amber-500/15 my-1.5 shadow-sm' : ''}`}>
                             <span className={`font-semibold flex flex-wrap items-center gap-2 min-w-0 ${isExtra ? 'text-amber-400' : 'text-slate-300'}`}>
-                              <span>{item.quantity}x {item.name}</span>
+                              <span className="flex items-center flex-wrap gap-1">
+                                <span>{item.quantity}x {item.name}</span>
+                                {item.variant_name && (
+                                  <span className="text-[10px] font-bold text-slate-400 bg-dark-800 border border-dark-700 px-1.5 py-0.5 rounded ml-1">
+                                    {item.variant_name}
+                                  </span>
+                                )}
+                              </span>
                               {isExtra && (
                                 <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase bg-gradient-to-r from-amber-500 to-amber-600 text-dark-950 tracking-wider shrink-0 animate-pulse shadow-lg shadow-amber-500/30">
                                   ★ NEW ADD-ON
@@ -334,9 +341,12 @@ const Orders = () => {
                 </div>
                 <p className="text-stone-400">--------------------------------</p>
                 {printOrder.items?.map((item) => (
-                  <div key={item.id} className="flex justify-between text-stone-800">
-                    <span className="w-1/2 truncate">{item.name}</span>
-                    <span className="w-1/6 text-center">{item.quantity}</span>
+                  <div key={item.id} className="flex justify-between text-sm py-1 border-b border-gray-100 last:border-0 items-start">
+                    <span className="w-1/2 flex-1">
+                      {item.name}
+                      {item.variant_name && <span className="block text-[10px] text-gray-500 font-bold uppercase mt-0.5">{item.variant_name}</span>}
+                    </span>
+                    <span className="w-1/4 text-center font-bold">x{item.quantity}</span>
                     <span className="w-1/3 text-right">₹{(item.price * item.quantity).toFixed(2)}</span>
                   </div>
                 ))}
@@ -440,9 +450,12 @@ const Orders = () => {
                   const isExtra = item.status === 'pending' && kotOrder.items.some(i => i.status === 'accepted');
                   return (
                     <div key={item.id} className={`flex justify-between font-bold ${isExtra ? 'text-sky-700 bg-sky-50 p-1 rounded -mx-1' : 'text-dark-950 py-1'}`}>
-                      <span className="w-3/4 pr-2 flex items-center gap-1">
-                        {item.name} 
-                        {isExtra && <span className="text-[10px] bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-full whitespace-nowrap">NEW</span>}
+                      <span className="w-3/4 pr-2 flex flex-col justify-center">
+                        <span className="flex items-center gap-1">
+                          {item.name} 
+                          {isExtra && <span className="text-[10px] bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-full whitespace-nowrap">NEW</span>}
+                        </span>
+                        {item.variant_name && <span className="text-[10px] text-stone-500 uppercase mt-0.5">{item.variant_name}</span>}
                       </span>
                       <span className="w-1/4 text-center text-lg">{item.quantity}</span>
                     </div>

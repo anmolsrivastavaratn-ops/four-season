@@ -242,7 +242,7 @@ const Dashboard = () => {
                           </span>
                         </div>
                         <p className="text-xs text-slate-400 truncate">
-                          {order.items.map(item => `${item.quantity}x ${item.name}`).join(', ')}
+                          {order.items.map(item => `${item.quantity}x ${item.name}${item.variant_name ? ` (${item.variant_name})` : ''}`).join(', ')}
                         </p>
                         <p className="text-[10px] text-slate-500 flex items-center gap-1">
                           <Clock className="w-3.5 h-3.5" />

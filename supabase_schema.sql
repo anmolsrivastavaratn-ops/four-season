@@ -72,6 +72,7 @@ CREATE TABLE menu_items (
     name TEXT NOT NULL,
     description TEXT,
     price NUMERIC NOT NULL CHECK (price >= 0),
+    variants JSONB DEFAULT '[]'::jsonb,
     image_url TEXT,
     is_available BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ DEFAULT NOW()
@@ -129,8 +130,9 @@ CREATE TABLE orders (
 CREATE TABLE order_items (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     order_id UUID NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
-    menu_item_id UUID NOT NULL REFERENCES menu_items(id) ON DELETE CASCADE,
+    menu_item_id UUID REFERENCES menu_items(id) ON DELETE SET NULL,
     name TEXT NOT NULL,
+    variant_name TEXT,
     price NUMERIC NOT NULL,
     quantity INT NOT NULL CHECK (quantity > 0),
     status TEXT NOT NULL DEFAULT 'pending',
@@ -162,7 +164,7 @@ ALTER TABLE order_items ENABLE ROW LEVEL SECURITY;
 CREATE OR REPLACE FUNCTION get_current_user_restaurant_id()
 RETURNS UUID AS $$
     SELECT restaurant_id FROM restaurant_users WHERE id = auth.uid();
-$$ LANGUAGE sql SECURITY DEFINER;
+$$ LANGUAGE sql SECURITY DEFINER STABLE;
 
 
 -- ===================================================
@@ -218,7 +220,6 @@ CREATE POLICY "Admin Write for Customers" ON customers FOR ALL TO authenticated
 
 -- LOYALTY POINTS
 CREATE POLICY "Public Select for Loyalty Points" ON loyalty_points FOR SELECT USING (true);
-CREATE POLICY "Public Insert/Update for Loyalty Points" ON loyalty_points FOR ALL USING (true);
 CREATE POLICY "Admin Write for Loyalty Points" ON loyalty_points FOR ALL TO authenticated 
     USING (restaurant_id = get_current_user_restaurant_id())
     WITH CHECK (restaurant_id = get_current_user_restaurant_id());
@@ -232,9 +233,6 @@ CREATE POLICY "Admin Write for Offers" ON offers FOR ALL TO authenticated
 -- ORDERS
 CREATE POLICY "Public Insert for Orders" ON orders FOR INSERT WITH CHECK (true);
 CREATE POLICY "Public Select for Orders" ON orders FOR SELECT USING (true);
-CREATE POLICY "Public Update for Orders" ON orders FOR UPDATE 
-    USING (status IN ('pending', 'accepted'))
-    WITH CHECK (status = 'pending');
 CREATE POLICY "Admin Write for Orders" ON orders FOR ALL TO authenticated 
     USING (restaurant_id = get_current_user_restaurant_id())
     WITH CHECK (restaurant_id = get_current_user_restaurant_id());
@@ -244,6 +242,57 @@ CREATE POLICY "Public Insert for Order Items" ON order_items FOR INSERT WITH CHE
 CREATE POLICY "Public Select for Order Items" ON order_items FOR SELECT USING (true);
 CREATE POLICY "Admin Write for Order Items" ON order_items FOR ALL TO authenticated 
     USING (true); -- Filtered through order joins in code
+
+
+-- ===================================================
+-- SECURE RPC FUNCTIONS
+-- ===================================================
+
+-- Securely append an amount to a pending order and update instructions without exposing UPDATE permissions
+CREATE OR REPLACE FUNCTION secure_append_order(
+    p_order_id UUID, 
+    p_additional_amount NUMERIC, 
+    p_special_instructions TEXT
+)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+AS $$
+BEGIN
+    UPDATE orders 
+    SET 
+        total_amount = total_amount + p_additional_amount,
+        status = 'pending',
+        special_instructions = p_special_instructions
+    WHERE id = p_order_id AND status IN ('pending', 'accepted');
+END;
+$$;
+
+-- Securely add loyalty points without exposing global UPDATE permissions
+CREATE OR REPLACE FUNCTION secure_add_loyalty_points(
+    p_restaurant_id UUID, 
+    p_customer_id UUID, 
+    p_points_to_add INT
+)
+RETURNS TABLE (
+    id UUID, restaurant_id UUID, customer_id UUID, points INT, visits_count INT, updated_at TIMESTAMPTZ
+)
+LANGUAGE plpgsql
+SECURITY DEFINER
+AS $$
+BEGIN
+    UPDATE loyalty_points
+    SET 
+        points = loyalty_points.points + p_points_to_add,
+        visits_count = loyalty_points.visits_count + 1,
+        updated_at = NOW()
+    WHERE loyalty_points.restaurant_id = p_restaurant_id AND loyalty_points.customer_id = p_customer_id;
+    
+    RETURN QUERY SELECT lp.id, lp.restaurant_id, lp.customer_id, lp.points, lp.visits_count, lp.updated_at 
+                 FROM loyalty_points lp 
+                 WHERE lp.restaurant_id = p_restaurant_id AND lp.customer_id = p_customer_id;
+END;
+$$;
 
 
 -- ===================================================

@@ -219,6 +219,7 @@ const Menu = () => {
   const [orderSuccess, setOrderSuccess] = useState(false);
   const [placedOrderId, setPlacedOrderId] = useState('');
   const [submittingOrder, setSubmittingOrder] = useState(false);
+  const [activeVariantItem, setActiveVariantItem] = useState(null);
 
   // Loyalty enrollment states
   const [loyaltyName, setLoyaltyName] = useState('');
@@ -578,6 +579,7 @@ const Menu = () => {
           order_id: existingOrder.id,
           menu_item_id: item.id,
           name: item.name,
+          variant_name: item.variant_name || null,
           price: item.price,
           quantity: item.quantity
         }));
@@ -590,18 +592,29 @@ const Menu = () => {
 
         // 2. Update the parent order's total amount, status (back to pending for approval), and special instructions
         const updatedTotal = parseFloat(existingOrder.total_amount) + grandTotal;
-        const { error: updateOrderError } = await supabase
-          .from('orders')
-          .update({
-            total_amount: updatedTotal,
-            status: 'pending', // Reset status to pending so reception approves the add-on
-            special_instructions: existingOrder.special_instructions 
-              ? `${existingOrder.special_instructions} | Extra: ${specialInstructions}`
-              : specialInstructions
-          })
-          .eq('id', existingOrder.id);
+        const newSpecialInstructions = existingOrder.special_instructions 
+          ? `${existingOrder.special_instructions} | Extra: ${specialInstructions}`
+          : specialInstructions;
 
-        if (updateOrderError) throw updateOrderError;
+        // Backward compatible secure update: Try RPC first, fallback to direct table update
+        const { error: rpcError } = await supabase.rpc('secure_append_order', {
+          p_order_id: existingOrder.id,
+          p_additional_amount: grandTotal,
+          p_special_instructions: newSpecialInstructions
+        });
+
+        if (rpcError) {
+          // Fallback if RPC doesn't exist yet on user's DB
+          const { error: updateOrderError } = await supabase
+            .from('orders')
+            .update({
+              total_amount: updatedTotal,
+              status: 'pending', // Reset status to pending so reception approves the add-on
+              special_instructions: newSpecialInstructions
+            })
+            .eq('id', existingOrder.id);
+          if (updateOrderError) throw updateOrderError;
+        }
 
         finalOrderId = existingOrder.id;
         showToast('Extra items added to your table order successfully!', 'success');
@@ -631,6 +644,7 @@ const Menu = () => {
           order_id: orderData.id,
           menu_item_id: item.id,
           name: item.name,
+          variant_name: item.variant_name || null,
           price: item.price,
           quantity: item.quantity
         }));
@@ -652,17 +666,32 @@ const Menu = () => {
         const ptsPerVisit = settings?.points_per_visit || 10;
         const newPoints = (loyaltyPointsInfo?.points || 0) + ptsPerVisit;
 
-        const { data: updatedPoints } = await supabase
-          .from('loyalty_points')
-          .update({
-            points: newPoints,
-            visits_count: newVisits,
-            updated_at: new Date().toISOString()
-          })
-          .eq('restaurant_id', restaurant.id)
-          .eq('customer_id', customer.id)
-          .select()
-          .single();
+        // Backward compatible secure update: Try RPC first, fallback to direct table update
+        const { data: rpcData, error: rpcErr } = await supabase.rpc('secure_add_loyalty_points', {
+          p_restaurant_id: restaurant.id,
+          p_customer_id: customer.id,
+          p_points_to_add: ptsPerVisit
+        });
+
+        let updatedPoints = null;
+
+        if (rpcErr) {
+          // Fallback if RPC doesn't exist yet on user's DB
+          const { data: fbData } = await supabase
+            .from('loyalty_points')
+            .update({
+              points: newPoints,
+              visits_count: newVisits,
+              updated_at: new Date().toISOString()
+            })
+            .eq('restaurant_id', restaurant.id)
+            .eq('customer_id', customer.id)
+            .select()
+            .single();
+          updatedPoints = fbData;
+        } else {
+          updatedPoints = rpcData;
+        }
 
         if (updatedPoints) {
           setLoyaltyPointsInfo(updatedPoints);
@@ -993,14 +1022,15 @@ const Menu = () => {
                 ) : (
                   <div className="grid gap-4 relative z-10">
                     {filteredItems.map(item => (
-                      <MenuCardItem 
-                        key={item.id} 
-                        item={item} 
-                        onAdd={addToCart} 
-                        cartItems={cartItems} 
-                        updateQty={updateQuantity} 
-                        currencySymbol={settings?.currency === 'USD' ? '$' : '₹'}
-                      />
+                        <MenuCardItem 
+                          key={item.id} 
+                          item={item} 
+                          onAdd={addToCart} 
+                          onOpenVariants={setActiveVariantItem}
+                          cartItems={cartItems} 
+                          updateQty={updateQuantity} 
+                          currencySymbol={settings?.currency === 'USD' ? '$' : '₹'}
+                        />
                     ))}
                   </div>
                 )}
@@ -1046,14 +1076,15 @@ const Menu = () => {
                 ) : (
                   <div className="grid gap-4 relative z-10">
                     {items.map(item => (
-                      <MenuCardItem 
-                        key={item.id} 
-                        item={item} 
-                        onAdd={addToCart} 
-                        cartItems={cartItems} 
-                        updateQty={updateQuantity} 
-                        currencySymbol={settings?.currency === 'USD' ? '$' : '₹'}
-                      />
+                        <MenuCardItem 
+                          key={item.id} 
+                          item={item} 
+                          onAdd={addToCart}
+                          onOpenVariants={setActiveVariantItem}
+                          cartItems={cartItems} 
+                          updateQty={updateQuantity} 
+                          currencySymbol={settings?.currency === 'USD' ? '$' : '₹'}
+                        />
                     ))}
                   </div>
                 )}
@@ -1269,10 +1300,13 @@ const Menu = () => {
               {/* Items List */}
               <div className="flex-1 p-6 space-y-4 overflow-y-auto max-h-[40vh]">
                 {cartItems.map((item) => (
-                  <div key={item.id} className="flex gap-4 items-center justify-between pb-4 border-b border-stone-100 last:border-0 last:pb-0">
+                  <div key={item.cartItemId || item.id} className="flex gap-4 items-center justify-between pb-4 border-b border-stone-100 last:border-0 last:pb-0">
                     <div className="flex gap-3 items-center min-w-0">
                       <div className="min-w-0">
-                        <p className="text-sm font-bold text-stone-900 truncate">{item.name}</p>
+                        <p className="text-sm font-bold text-stone-900 truncate">
+                          {item.name}
+                          {item.variant_name && <span className="inline-block ml-2 px-1.5 py-0.5 rounded bg-stone-100 text-[10px] font-bold text-stone-500">{item.variant_name}</span>}
+                        </p>
                         <p className="text-xs text-stone-400 font-medium">
                           {settings?.currency === 'USD' ? '$' : '₹'}{item.price.toFixed(2)} each
                         </p>
@@ -1281,11 +1315,11 @@ const Menu = () => {
                     
                     {/* Quantity adjustments */}
                     <div className="flex items-center gap-3 bg-stone-100 px-3 py-1.5 rounded-full border border-stone-200/50">
-                      <button onClick={() => updateQuantity(item.id, item.quantity - 1)} className="text-stone-550 hover:text-stone-900 p-0.5">
+                      <button onClick={() => updateQuantity(item.cartItemId || item.id, item.quantity - 1)} className="text-stone-550 hover:text-stone-900 p-0.5">
                         <Minus className="w-3.5 h-3.5" />
                       </button>
                       <span className="text-sm font-bold text-stone-800 w-4 text-center">{item.quantity}</span>
-                      <button onClick={() => updateQuantity(item.id, item.quantity + 1)} className="text-stone-550 hover:text-stone-900 p-0.5">
+                      <button onClick={() => updateQuantity(item.cartItemId || item.id, item.quantity + 1)} className="text-stone-550 hover:text-stone-900 p-0.5">
                         <Plus className="w-3.5 h-3.5" />
                       </button>
                     </div>
@@ -1535,6 +1569,45 @@ const Menu = () => {
         )}
       </Modal>
 
+      {/* Variant Selection Modal */}
+      <Modal
+        isOpen={!!activeVariantItem}
+        onClose={() => setActiveVariantItem(null)}
+        title={activeVariantItem?.name || "Select Size"}
+        size="sm"
+      >
+        {activeVariantItem && (
+          <div className="space-y-4">
+            <p className="text-sm text-stone-500 text-center">Choose your variation:</p>
+            <div className="space-y-2.5">
+              {activeVariantItem.variants?.map((v, i) => (
+                <button
+                  key={i}
+                  onClick={() => {
+                    addToCart({
+                      ...activeVariantItem,
+                      variant_name: v.name,
+                      price: parseFloat(v.price)
+                    });
+                    setActiveVariantItem(null);
+                  }}
+                  className="w-full flex justify-between items-center p-4 rounded-xl border border-stone-200/50 bg-stone-50 hover:bg-rose-50 hover:border-rose-200 transition-colors shadow-sm"
+                >
+                  <span className="font-bold text-stone-900">{v.name}</span>
+                  <span className="font-black text-[#DA291C]">{settings?.currency === 'USD' ? '$' : '₹'}{parseFloat(v.price).toFixed(2)}</span>
+                </button>
+              ))}
+            </div>
+            <button 
+              onClick={() => setActiveVariantItem(null)}
+              className="w-full mt-4 py-3 text-stone-500 font-bold text-sm hover:text-stone-700 transition-colors"
+            >
+              Cancel
+            </button>
+          </div>
+        )}
+      </Modal>
+
       {/* Floating WhatsApp / Contact Us Assistant */}
       {restaurant?.whatsapp && (
         <motion.a
@@ -1562,9 +1635,10 @@ const Menu = () => {
 };
 
 // Sub-component for individual food item card
-const MenuCardItem = ({ item, onAdd, cartItems, updateQty, currencySymbol }) => {
-  const existing = cartItems.find(i => i.id === item.id);
-  const qty = existing ? existing.quantity : 0;
+const MenuCardItem = ({ item, onAdd, onOpenVariants, cartItems, updateQty, currencySymbol }) => {
+  const existingItems = cartItems.filter(i => i.id === item.id);
+  const totalQty = existingItems.reduce((acc, curr) => acc + curr.quantity, 0);
+  const hasVariants = item.variants && item.variants.length > 0;
 
   return (
     <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-5 border border-stone-200/40 flex items-center justify-between gap-6 hover:border-[#DA291C]/25 hover:shadow-md transition-all duration-300 relative overflow-hidden group">
@@ -1573,24 +1647,37 @@ const MenuCardItem = ({ item, onAdd, cartItems, updateQty, currencySymbol }) => 
         <div className="flex items-baseline gap-2 flex-wrap">
           <h4 className="font-bold text-stone-900 text-base leading-tight truncate font-display group-hover:text-[#DA291C] transition-colors">{item.name}</h4>
           <span className="w-1.5 h-1.5 rounded-full bg-stone-300 hidden sm:inline-block shrink-0" />
-          <p className="text-base font-extrabold text-[#DA291C] font-display shrink-0">{currencySymbol}{item.price.toFixed(2)}</p>
+          <p className="text-base font-extrabold text-[#DA291C] font-display shrink-0">
+            {hasVariants && <span className="text-xs text-stone-500 font-medium mr-1">From</span>}
+            {currencySymbol}{item.price.toFixed(2)}
+          </p>
         </div>
         <p className="text-xs text-stone-500 leading-snug line-clamp-2 pr-4">{item.description || 'Prepared fresh with high-quality ingredients.'}</p>
       </div>
 
       {/* Add adjustments on the right side */}
-      <div className="flex items-center justify-end shrink-0 w-24 relative z-10">
-        {qty > 0 ? (
+      <div className="flex flex-col items-center justify-center shrink-0 w-24 relative z-10">
+        {hasVariants ? (
+          <div className="w-full flex flex-col items-center gap-1">
+            <button
+              onClick={() => onOpenVariants(item)}
+              className="w-full py-2 bg-[#FFC72C] hover:bg-[#E2AF24] text-stone-900 rounded-full font-extrabold text-xs shadow-sm border border-[#FFC72C]/20 text-center transition-all duration-200"
+            >
+              {totalQty > 0 ? `ADD (+${totalQty})` : 'ADD'}
+            </button>
+            <span className="text-[9px] text-stone-400 font-bold tracking-widest uppercase">Customizable</span>
+          </div>
+        ) : totalQty > 0 ? (
           <div className="flex items-center justify-between bg-[#DA291C] text-white rounded-full px-2.5 py-1.5 text-xs border border-red-500 shadow-md w-full">
             <button 
-              onClick={() => updateQty(item.id, qty - 1)}
+              onClick={() => updateQty(item.id, totalQty - 1)}
               className="hover:text-[#FFC72C] text-red-100 font-extrabold p-0.5"
             >
               <Minus className="w-3.5 h-3.5" />
             </button>
-            <span className="font-bold w-4 text-center text-xs text-white">{qty}</span>
+            <span className="font-bold w-4 text-center text-xs text-white">{totalQty}</span>
             <button 
-              onClick={() => updateQty(item.id, qty + 1)}
+              onClick={() => updateQty(item.id, totalQty + 1)}
               className="hover:text-[#FFC72C] text-red-100 font-extrabold p-0.5"
             >
               <Plus className="w-3.5 h-3.5" />

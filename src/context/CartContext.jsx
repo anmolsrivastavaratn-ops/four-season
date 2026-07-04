@@ -38,29 +38,31 @@ export const CartProvider = ({ children }) => {
   }, []);
 
   const addToCart = (item) => {
+    // Generate a unique id for the cart item based on item.id and variant
+    const cartItemId = item.variant_name ? `${item.id}-${item.variant_name}` : item.id;
     setCartItems((prevItems) => {
-      const existing = prevItems.find((i) => i.id === item.id);
+      const existing = prevItems.find((i) => (i.cartItemId || i.id) === cartItemId);
       if (existing) {
         return prevItems.map((i) =>
-          i.id === item.id ? { ...i, quantity: i.quantity + 1 } : i
+          (i.cartItemId || i.id) === cartItemId ? { ...i, quantity: i.quantity + 1 } : i
         );
       }
-      return [...prevItems, { ...item, quantity: 1 }];
+      return [...prevItems, { ...item, cartItemId, quantity: 1 }];
     });
   };
 
-  const removeFromCart = (itemId) => {
-    setCartItems((prevItems) => prevItems.filter((item) => item.id !== itemId));
+  const removeFromCart = (cartItemId) => {
+    setCartItems((prevItems) => prevItems.filter((item) => (item.cartItemId || item.id) !== cartItemId));
   };
 
-  const updateQuantity = (itemId, quantity) => {
+  const updateQuantity = (cartItemId, quantity) => {
     if (quantity <= 0) {
-      removeFromCart(itemId);
+      removeFromCart(cartItemId);
       return;
     }
     setCartItems((prevItems) =>
       prevItems.map((item) =>
-        item.id === itemId ? { ...item, quantity } : item
+        (item.cartItemId || item.id) === cartItemId ? { ...item, quantity } : item
       )
     );
   };

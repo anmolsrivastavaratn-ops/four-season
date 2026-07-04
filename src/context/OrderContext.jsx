@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { supabase, isMock } from '../lib/supabaseClient';
 import { useAuth } from './AuthContext';
 import { useToast } from './ToastContext';
@@ -245,6 +245,10 @@ export const OrderProvider = ({ children }) => {
       if (err) {
         console.error("Realtime subscription error detail:", err);
       }
+      if (status === 'SUBSCRIBED') {
+        // Automatically sync to catch any orders missed during a disconnect
+        fetchOrders(true);
+      }
     });
 
     return () => {
@@ -252,7 +256,7 @@ export const OrderProvider = ({ children }) => {
     };
   }, [restaurant, showToast]);
 
-  const updateOrderStatus = async (orderId, status) => {
+  const updateOrderStatus = useCallback(async (orderId, status) => {
     try {
       // 1. Update parent order status
       const { error } = await supabase
@@ -292,20 +296,18 @@ export const OrderProvider = ({ children }) => {
       showToast('Error updating order status', 'error');
       return false;
     }
-  };
+  }, [showToast]);
 
-  const getPendingCount = () => {
-    return orders.filter(o => o.status === 'pending').length;
-  };
+  const contextValue = useMemo(() => ({
+    orders,
+    loadingOrders,
+    updateOrderStatus,
+    refreshOrders: fetchOrders,
+    pendingCount: orders.filter(o => o.status === 'pending').length
+  }), [orders, loadingOrders, updateOrderStatus, fetchOrders]);
 
   return (
-    <OrderContext.Provider value={{
-      orders,
-      loadingOrders,
-      updateOrderStatus,
-      refreshOrders: fetchOrders,
-      pendingCount: getPendingCount()
-    }}>
+    <OrderContext.Provider value={contextValue}>
       {children}
     </OrderContext.Provider>
   );
