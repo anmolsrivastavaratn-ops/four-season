@@ -288,7 +288,7 @@ const MenuManagement = () => {
                   </div>
 
                   {/* Grid for this category */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3.5">
                     {catItems.map((item) => (
                       <motion.div
                         key={item.id}
@@ -297,11 +297,11 @@ const MenuManagement = () => {
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.9 }}
                         transition={{ type: 'spring', duration: 0.3 }}
-                        className="bg-white rounded-2xl flex flex-col justify-between border border-stone-200/50 hover:border-orange-100 hover:shadow-sm p-5 group relative overflow-hidden transition-all min-h-[240px]"
+                        className="bg-white rounded-xl flex flex-col justify-between border border-stone-200/50 hover:border-orange-100 hover:shadow-sm p-3.5 group relative overflow-hidden transition-all h-full"
                       >
                         {/* Available Status tag */}
-                        <div className="absolute top-4 right-4 z-10">
-                          <span className={`px-2.5 py-1 rounded text-xs font-bold border 
+                        <div className="absolute top-3.5 right-3.5 z-10">
+                          <span className={`px-2 py-0.5 rounded text-[10px] font-bold border 
                             ${item.is_available 
                               ? 'bg-emerald-50 text-emerald-600 border-emerald-200' 
                               : 'bg-rose-50 text-rose-500 border-rose-200 animate-pulse'
@@ -311,19 +311,19 @@ const MenuManagement = () => {
                           </span>
                         </div>
 
-                        <div className="flex gap-4 items-start w-full">
+                        <div className="flex gap-3 items-start w-full pr-14">
                           {/* Detail text */}
-                          <div className="min-w-0 flex-1 space-y-1.5">
-                            <h4 className="text-lg font-black text-stone-900 truncate transition-colors">{item.name}</h4>
-                            <p className="text-sm text-stone-600 leading-relaxed line-clamp-2">{item.description || 'No description added.'}</p>
+                          <div className="min-w-0 flex-1 space-y-1">
+                            <h4 className="text-base font-black text-stone-900 truncate transition-colors">{item.name}</h4>
+                            <p className="text-xs text-stone-600 leading-snug">{item.description || 'No description added.'}</p>
                           </div>
                         </div>
 
                         {/* Bottom detail action tray */}
-                        <div className="pt-4 border-t border-stone-150 mt-4 flex items-center justify-between">
+                        <div className="pt-3 border-t border-stone-150 mt-3 flex items-center justify-between">
                           <div className="space-y-0.5">
-                            <p className="text-xs text-stone-500 font-bold uppercase tracking-wider">Item Price</p>
-                            <p className="text-lg font-black text-[#DA291C]">
+                            <p className="text-[10px] text-stone-500 font-bold uppercase tracking-wider">Price</p>
+                            <p className="text-base font-black text-[#DA291C]">
                               {settings?.currency === 'USD' ? '$' : '₹'}{item.price.toFixed(2)}
                             </p>
                           </div>
@@ -383,7 +383,7 @@ const MenuManagement = () => {
                 </div>
 
                 {/* Grid for uncategorized */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3.5">
                   {groupedItems['uncategorized'].map((item) => (
                     <motion.div
                       key={item.id}
@@ -392,11 +392,11 @@ const MenuManagement = () => {
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, scale: 0.9 }}
                       transition={{ type: 'spring', duration: 0.3 }}
-                      className="bg-white rounded-2xl flex flex-col justify-between border border-stone-200/50 hover:border-orange-100 hover:shadow-sm p-5 group relative overflow-hidden transition-all min-h-[240px]"
+                      className="bg-white rounded-xl flex flex-col justify-between border border-stone-200/50 hover:border-orange-100 hover:shadow-sm p-3.5 group relative overflow-hidden transition-all h-full"
                     >
                       {/* Available Status tag */}
-                      <div className="absolute top-4 right-4 z-10">
-                        <span className={`px-2.5 py-1 rounded text-xs font-bold border 
+                      <div className="absolute top-3.5 right-3.5 z-10">
+                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold border 
                           ${item.is_available 
                             ? 'bg-emerald-50 text-emerald-600 border-emerald-200' 
                             : 'bg-rose-50 text-rose-500 border-rose-200 animate-pulse'
@@ -406,19 +406,19 @@ const MenuManagement = () => {
                         </span>
                       </div>
 
-                      <div className="flex gap-4 items-start w-full">
+                      <div className="flex gap-3 items-start w-full pr-14">
                         {/* Detail text */}
-                        <div className="min-w-0 flex-1 space-y-1.5">
-                          <h4 className="text-lg font-black text-stone-900 truncate transition-colors">{item.name}</h4>
-                          <p className="text-sm text-stone-600 leading-relaxed line-clamp-2">{item.description || 'No description added.'}</p>
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <h4 className="text-base font-black text-stone-900 truncate transition-colors">{item.name}</h4>
+                          <p className="text-xs text-stone-600 leading-snug">{item.description || 'No description added.'}</p>
                         </div>
                       </div>
 
                       {/* Bottom detail action tray */}
-                      <div className="pt-4 border-t border-stone-150 mt-4 flex items-center justify-between">
+                      <div className="pt-3 border-t border-stone-150 mt-3 flex items-center justify-between">
                         <div className="space-y-0.5">
-                          <p className="text-xs text-stone-500 font-bold uppercase tracking-wider">Item Price</p>
-                          <p className="text-lg font-black text-[#DA291C]">
+                          <p className="text-[10px] text-stone-500 font-bold uppercase tracking-wider">Price</p>
+                          <p className="text-base font-black text-[#DA291C]">
                             {settings?.currency === 'USD' ? '$' : '₹'}{item.price.toFixed(2)}
                           </p>
                         </div>

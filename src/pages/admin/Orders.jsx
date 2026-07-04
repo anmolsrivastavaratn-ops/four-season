@@ -22,11 +22,16 @@ const Orders = () => {
   const { settings, restaurant } = useAuth();
   const [activeTab, setActiveTab] = useState('pending');
   const [printOrder, setPrintOrder] = useState(null);
+  const [kotOrder, setKotOrder] = useState(null);
   const [applyGST, setApplyGST] = useState(false);
 
   const handleOpenPrint = (order) => {
     setPrintOrder(order);
     setApplyGST(false); // Default to no GST as requested (user must select it if they want to add GST)
+  };
+
+  const handleOpenKOT = (order) => {
+    setKotOrder(order);
   };
 
   const tabs = [
@@ -203,6 +208,13 @@ const Orders = () => {
                   {/* Dynamic buttons */}
                   <div className="flex gap-2">
                     <button
+                      onClick={() => handleOpenKOT(order)}
+                      className="btn-outline-print p-2.5 rounded-xl border border-sky-500 bg-white text-sky-600 hover:bg-sky-50 transition-colors shrink-0"
+                      title="Print Kitchen Ticket (KOT)"
+                    >
+                      <Flame className="w-4.5 h-4.5" />
+                    </button>
+                    <button
                       onClick={() => handleOpenPrint(order)}
                       className="btn-outline-print p-2.5 rounded-xl border border-[#DA291C] bg-white text-[#FFC72C] hover:bg-[#FFF9E0] transition-colors shrink-0"
                       title="Print Bill / Invoice"
@@ -359,6 +371,93 @@ const Orders = () => {
               >
                 <Printer className="w-4 h-4" />
                 <span>Print Invoice</span>
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
+
+      {/* Printable KOT Modal */}
+      {kotOrder && (
+        <Modal
+          isOpen={!!kotOrder}
+          onClose={() => setKotOrder(null)}
+          title="Print Kitchen Ticket (KOT)"
+          size="md"
+        >
+          <div className="space-y-6 text-slate-200">
+            {/* KOT layout container */}
+            <div id="printable-kot" className="bg-white text-dark-950 p-6 rounded-2xl border border-stone-200 font-mono text-sm max-w-sm mx-auto shadow-sm">
+              <div className="text-center space-y-1">
+                <h3 className="text-xl font-black uppercase tracking-tight text-dark-950">KITCHEN ORDER TICKET</h3>
+                <p className="text-stone-400">--------------------------------</p>
+              </div>
+
+              <div className="space-y-1 text-sm font-bold text-dark-950 mt-3">
+                <div className="flex justify-between text-xl">
+                  <span>TABLE: {kotOrder.table_number}</span>
+                </div>
+                <div className="flex justify-between text-xs font-normal text-stone-700 mt-1">
+                  <span>ORDER: #{kotOrder.id.substring(0, 8).toUpperCase()}</span>
+                  <span>{new Date(kotOrder.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                </div>
+                <p className="text-stone-400 font-normal mt-2">--------------------------------</p>
+              </div>
+
+              {/* Items Table */}
+              <div className="space-y-2 mt-3 text-sm">
+                <div className="flex justify-between font-black text-dark-950">
+                  <span className="w-3/4">ITEM</span>
+                  <span className="w-1/4 text-center">QTY</span>
+                </div>
+                <p className="text-stone-400">--------------------------------</p>
+                {kotOrder.items?.filter(item => {
+                  const isAddOn = kotOrder.items.some(i => i.status === 'accepted') && kotOrder.items.some(i => i.status === 'pending');
+                  if (isAddOn) {
+                    return item.status === 'pending';
+                  }
+                  return true;
+                }).map((item) => {
+                  const isExtra = item.status === 'pending' && kotOrder.items.some(i => i.status === 'accepted');
+                  return (
+                    <div key={item.id} className={`flex justify-between font-bold ${isExtra ? 'text-sky-700 bg-sky-50 p-1 rounded -mx-1' : 'text-dark-950 py-1'}`}>
+                      <span className="w-3/4 pr-2 flex items-center gap-1">
+                        {item.name} 
+                        {isExtra && <span className="text-[10px] bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-full whitespace-nowrap">NEW</span>}
+                      </span>
+                      <span className="w-1/4 text-center text-lg">{item.quantity}</span>
+                    </div>
+                  );
+                })}
+                <p className="text-stone-400">--------------------------------</p>
+              </div>
+
+              {kotOrder.special_instructions && (
+                <div className="mt-4 p-3 border-2 border-dashed border-stone-300 rounded-lg">
+                  <p className="text-xs font-bold uppercase text-stone-500 mb-1">Special Instructions:</p>
+                  <p className="text-sm font-bold text-dark-950">{kotOrder.special_instructions}</p>
+                </div>
+              )}
+            </div>
+
+            {/* Print Action Buttons */}
+            <div className="no-print flex gap-3">
+              <button
+                onClick={() => setKotOrder(null)}
+                className="flex-1 py-3 rounded-xl bg-dark-900 hover:bg-dark-850 text-slate-400 hover:text-slate-200 border border-dark-800 text-sm font-semibold transition-colors"
+              >
+                Close
+              </button>
+              <button
+                onClick={() => {
+                  // For printing KOT, we only want to print the #printable-kot div.
+                  // CSS rules handling general printing should apply, or user just uses the browser print.
+                  window.print();
+                }}
+                className="flex-1 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-sm font-bold flex items-center justify-center gap-1.5 shadow-lg shadow-sky-500/10 transition-transform active:scale-95"
+              >
+                <Printer className="w-4 h-4" />
+                <span>Print KOT</span>
               </button>
             </div>
           </div>
