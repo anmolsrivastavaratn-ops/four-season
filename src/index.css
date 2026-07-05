@@ -89,10 +89,11 @@ html {
   body * {
     visibility: hidden !important;
   }
-  #printable-receipt, #printable-receipt * {
+  #printable-receipt, #printable-receipt *,
+  #printable-kot, #printable-kot * {
     visibility: visible !important;
   }
-  #printable-receipt {
+  #printable-receipt, #printable-kot {
     position: absolute !important;
     left: 0 !important;
     top: 0 !important;

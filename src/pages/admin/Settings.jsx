@@ -14,6 +14,7 @@ const Settings = () => {
   const [pointsPerVisit, setPointsPerVisit] = useState('10');
   const [visitPointsThreshold, setVisitPointsThreshold] = useState('100');
   const [freeItemDescription, setFreeItemDescription] = useState('');
+  const [autoAcceptOrders, setAutoAcceptOrders] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   // Sync state with loaded settings
@@ -25,6 +26,7 @@ const Settings = () => {
       setPointsPerVisit((settings.points_per_visit || 10).toString());
       setVisitPointsThreshold((settings.visit_points_threshold || 100).toString());
       setFreeItemDescription(settings.free_item_description || '');
+      setAutoAcceptOrders(settings.auto_accept_orders ?? false);
     }
   }, [settings]);
 
@@ -49,7 +51,8 @@ const Settings = () => {
         loyalty_enabled: loyaltyEnabled,
         points_per_visit: ptsNum || 0,
         visit_points_threshold: thresholdNum || 100,
-        free_item_description: freeItemDescription.trim()
+        free_item_description: freeItemDescription.trim(),
+        auto_accept_orders: autoAcceptOrders
       });
     } catch (err) {
       console.error(err);
@@ -110,6 +113,30 @@ const Settings = () => {
                   </div>
                   <p className="text-[10px] text-slate-500 mt-1">Calculates dynamically at check-out in customer carts.</p>
                 </div>
+              </div>
+            </div>
+
+            {/* 2. Order Acceptance Settings */}
+            <div className="space-y-4 pt-4">
+              <h3 className="text-base font-bold text-slate-200 flex items-center gap-2 pb-2 border-b border-dark-800/60">
+                <Shield className="w-5 h-5 text-amber-500" />
+                <span>Order Automation</span>
+              </h3>
+              
+              <div className="flex justify-between items-center bg-dark-950/60 p-4 border border-dark-800 rounded-2xl">
+                <div>
+                  <p className="text-sm font-bold text-slate-200">Auto-Accept Guest Orders</p>
+                  <p className="text-xs text-slate-500">When enabled, guest table orders bypass "Pending" status and start preparing immediately.</p>
+                </div>
+                <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                  <input
+                    type="checkbox"
+                    checked={autoAcceptOrders}
+                    onChange={(e) => setAutoAcceptOrders(e.target.checked)}
+                    className="sr-only peer"
+                  />
+                  <div className="w-11 h-6 bg-dark-850 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-slate-300 after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-500 peer-checked:after:bg-dark-950 peer-checked:after:border-brand-500"></div>
+                </label>
               </div>
             </div>
 

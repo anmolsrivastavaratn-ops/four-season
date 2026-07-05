@@ -182,13 +182,13 @@ export const OrderProvider = ({ children }) => {
 
       setOrders(prev => {
         const prevOrder = prev.find(o => o.id === updatedOrder.id);
-        const wasNotPending = prevOrder && prevOrder.status !== 'pending';
+        const prevItemsCount = prevOrder?.items?.length || 0;
+        const newItemsCount = items?.length || 0;
         
-        if (wasNotPending && updatedOrder.status === 'pending') {
+        if (newItemsCount > prevItemsCount) {
           playDingChime();
           showToast(`Add-on items added for Table ${updatedOrder.table_number}!`, 'info');
-        } else if (updatedOrder.status === 'pending') {
-          // Play chime anyway for new pending orders
+        } else if (updatedOrder.status === 'pending' && (!prevOrder || prevOrder.status !== 'pending')) {
           playDingChime();
         }
         

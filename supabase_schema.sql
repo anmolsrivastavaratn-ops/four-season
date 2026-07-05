@@ -42,6 +42,7 @@ CREATE TABLE restaurant_settings (
     points_per_visit INT NOT NULL DEFAULT 10,
     visit_points_threshold INT NOT NULL DEFAULT 100,
     free_item_description TEXT DEFAULT 'Free Drink/Appetizer',
+    auto_accept_orders BOOLEAN NOT NULL DEFAULT FALSE,
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
@@ -258,11 +259,22 @@ RETURNS void
 LANGUAGE plpgsql
 SECURITY DEFINER
 AS $$
+DECLARE
+    v_restaurant_id UUID;
+    v_auto_accept BOOLEAN;
 BEGIN
+    -- Get restaurant_id from the order
+    SELECT restaurant_id INTO v_restaurant_id FROM orders WHERE id = p_order_id;
+    
+    -- Check if auto_accept is enabled in settings
+    SELECT COALESCE(auto_accept_orders, FALSE) INTO v_auto_accept 
+    FROM restaurant_settings 
+    WHERE restaurant_id = v_restaurant_id;
+
     UPDATE orders 
     SET 
         total_amount = total_amount + p_additional_amount,
-        status = 'pending',
+        status = CASE WHEN v_auto_accept THEN 'accepted' ELSE 'pending' END,
         special_instructions = p_special_instructions
     WHERE id = p_order_id AND status IN ('pending', 'accepted');
 END;

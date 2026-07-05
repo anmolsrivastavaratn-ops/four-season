@@ -587,7 +587,8 @@ const Menu = () => {
           name: item.name,
           variant_name: item.variant_name || null,
           price: item.price,
-          quantity: item.quantity
+          quantity: item.quantity,
+          status: settings?.auto_accept_orders ? 'accepted' : 'pending'
         }));
 
         const { error: itemsError } = await supabase
@@ -596,7 +597,7 @@ const Menu = () => {
 
         if (itemsError) throw itemsError;
 
-        // 2. Update the parent order's total amount, status (back to pending for approval), and special instructions
+        // 2. Update the parent order's total amount, status (back to pending/accepted for approval), and special instructions
         const updatedTotal = parseFloat(existingOrder.total_amount) + grandTotal;
         const newSpecialInstructions = existingOrder.special_instructions 
           ? `${existingOrder.special_instructions} | Extra: ${specialInstructions}`
@@ -615,7 +616,7 @@ const Menu = () => {
             .from('orders')
             .update({
               total_amount: updatedTotal,
-              status: 'pending', // Reset status to pending so reception approves the add-on
+              status: settings?.auto_accept_orders ? 'accepted' : 'pending',
               special_instructions: newSpecialInstructions
             })
             .eq('id', existingOrder.id);
@@ -636,7 +637,7 @@ const Menu = () => {
             customer_id: customer?.id || null,
             customer_name: customer?.name || null,
             customer_phone: customer?.phone || null,
-            status: 'pending',
+            status: settings?.auto_accept_orders ? 'accepted' : 'pending',
             total_amount: grandTotal,
             special_instructions: specialInstructions
           })
@@ -652,7 +653,8 @@ const Menu = () => {
           name: item.name,
           variant_name: item.variant_name || null,
           price: item.price,
-          quantity: item.quantity
+          quantity: item.quantity,
+          status: settings?.auto_accept_orders ? 'accepted' : 'pending'
         }));
 
         const { error: itemsError } = await supabase

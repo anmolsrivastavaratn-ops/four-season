@@ -238,15 +238,26 @@ export const AuthProvider = ({ children }) => {
       showToast('No active restaurant profile found. Please register a new account on this database.', 'error');
       return;
     }
+    
+    // SECURITY: Prevent slug from ever being modified to protect printed QR codes
+    const safeUpdates = { ...updates };
+    delete safeUpdates.slug;
+
     const { data, error } = await supabase
       .from('restaurants')
-      .update(updates)
-      .eq('id', restaurant.id);
-    if (!error) {
-      setRestaurant(prev => ({ ...prev, ...updates }));
-      showToast('Restaurant profile updated!', 'success');
-    } else {
+      .update(safeUpdates)
+      .eq('id', restaurant.id)
+      .select();
+
+    if (error) {
+      console.error('Update Error:', error);
       showToast(error.message, 'error');
+    } else if (!data || data.length === 0) {
+      console.error('Silent Update Failure: RLS policy blocked the update or record not found.');
+      showToast('Update failed. You might not have permission to edit this profile.', 'error');
+    } else {
+      setRestaurant(prev => ({ ...prev, ...safeUpdates }));
+      showToast('Restaurant profile updated!', 'success');
     }
   };
 
@@ -259,11 +270,33 @@ export const AuthProvider = ({ children }) => {
       .from('restaurant_settings')
       .update(updates)
       .eq('restaurant_id', restaurant.id);
+      
     if (!error) {
       setSettings(prev => ({ ...prev, ...updates }));
-      showToast('Settings saved!', 'success');
+      showToast('Settings saved successfully!', 'success');
     } else {
-      showToast(error.message, 'error');
+      // Handle missing database column error (PostgreSQL code 42703 for undefined_column)
+      const isMissingColumn = error.code === '42703' || (error.message && error.message.includes('auto_accept_orders'));
+      if (isMissingColumn && 'auto_accept_orders' in updates) {
+        console.warn('Supabase settings update blocked due to missing auto_accept_orders column. Executing fallback update...');
+        
+        const fallbackUpdates = { ...updates };
+        delete fallbackUpdates.auto_accept_orders;
+        
+        const { error: retryError } = await supabase
+          .from('restaurant_settings')
+          .update(fallbackUpdates)
+          .eq('restaurant_id', restaurant.id);
+          
+        if (!retryError) {
+          setSettings(prev => ({ ...prev, ...fallbackUpdates }));
+          showToast('Other settings saved! Run the SQL migration script in Supabase Editor to enable Auto-Accept.', 'warning');
+        } else {
+          showToast(retryError.message, 'error');
+        }
+      } else {
+        showToast(error.message, 'error');
+      }
     }
   };
 

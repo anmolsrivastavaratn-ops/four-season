@@ -12,6 +12,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import Sidebar from './components/Sidebar';
 import { PageLoader } from './components/LoadingSpinner';
 import ErrorBoundary from './components/ErrorBoundary';
+import KOTAutoPrinter from './components/KOTAutoPrinter';
 
 // Customer Pages
 import Menu from './pages/customer/Menu';
@@ -69,6 +70,7 @@ const AdminLayout = () => {
       <main className="flex-1 p-6 lg:p-8 overflow-y-auto max-h-screen no-scrollbar bg-[#FFFDF9] admin-light-override">
         <Outlet />
       </main>
+      <KOTAutoPrinter />
     </div>
   );
 };

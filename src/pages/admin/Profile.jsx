@@ -128,23 +128,19 @@ const Profile = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!name || !slug) return;
+    if (!name) return;
     setSubmitting(true);
-
-    // Basic slug verification
-    const formattedSlug = slug.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-');
 
     try {
       await updateRestaurant({
         name,
-        slug: formattedSlug,
+        // slug is intentionally omitted to prevent breaking printed QR codes
         logo_url: logoUrl.trim(),
         cover_url: coverUrl.trim(),
         address: address.trim(),
         phone: phone.trim(),
         whatsapp: whatsapp.trim()
       });
-      setSlug(formattedSlug);
     } catch (err) {
       console.error(err);
       showToast('Error saving profile changes.', 'error');
@@ -188,11 +184,12 @@ const Profile = () => {
                     type="text"
                     required
                     value={slug}
-                    onChange={(e) => setSlug(e.target.value)}
-                    className="w-full glass-input"
+                    readOnly
+                    className="w-full glass-input opacity-60 cursor-not-allowed"
                     placeholder="e.g. bella-italia"
+                    title="Slug cannot be changed once created to prevent breaking printed QR codes"
                   />
-                  <p className="text-[10px] text-slate-500 mt-1">Creates: /menu/{slug || 'bella-italia'}</p>
+                  <p className="text-[10px] text-amber-500 font-medium mt-1">🔒 Link is permanent to keep printed QR codes active.</p>
                 </div>
               </div>
 

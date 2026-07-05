@@ -24,6 +24,13 @@ const Orders = () => {
   const [printOrder, setPrintOrder] = useState(null);
   const [kotOrder, setKotOrder] = useState(null);
   const [applyGST, setApplyGST] = useState(false);
+  const [autoPrint, setAutoPrint] = useState(() => localStorage.getItem('auto_print_kot') === 'true');
+
+  const toggleAutoPrint = () => {
+    const newVal = !autoPrint;
+    setAutoPrint(newVal);
+    localStorage.setItem('auto_print_kot', newVal ? 'true' : 'false');
+  };
 
   useEffect(() => {
     // Automatically close the print modals after the browser print dialog is closed
@@ -45,6 +52,19 @@ const Orders = () => {
 
   const handleOpenKOT = (order) => {
     setKotOrder(order);
+    
+    // Cache printed item IDs to avoid double automatic printing
+    try {
+      const saved = localStorage.getItem('printed_item_ids');
+      const printedMap = saved ? JSON.parse(saved) : {};
+      order.items?.forEach(item => {
+        printedMap[item.id] = true;
+      });
+      localStorage.setItem('printed_item_ids', JSON.stringify(printedMap));
+    } catch (e) {
+      console.error('Error caching printed item IDs:', e);
+    }
+
     setTimeout(() => {
       window.print();
     }, 150);
@@ -88,6 +108,26 @@ const Orders = () => {
         <div>
           <h2 className="text-3xl font-bold font-display text-slate-100 tracking-tight">Live Order Management</h2>
           <p className="text-sm text-slate-400 mt-1">Accept, reject and track kitchen preparation orders live</p>
+        </div>
+
+        {/* Auto-Print Toggle in Live Orders Screen Header */}
+        <div className="flex items-center gap-3 bg-dark-900/60 border border-dark-800 px-4 py-2.5 rounded-2xl shrink-0 self-start sm:self-center">
+          <Printer className={`w-4.5 h-4.5 ${autoPrint ? 'text-brand-400 animate-pulse' : 'text-slate-500'}`} />
+          <div className="flex flex-col">
+            <span className="text-xs font-bold text-slate-200 leading-none">Auto-Print KOT</span>
+            <span className="text-[9px] text-slate-500 mt-0.5">Prints automatically on this PC</span>
+          </div>
+          <button
+            onClick={toggleAutoPrint}
+            className={`w-9 h-5 rounded-full p-0.5 transition-all cursor-pointer border flex items-center relative ${
+              autoPrint ? 'bg-brand-500 border-brand-500 justify-end' : 'bg-dark-950 border-dark-800 justify-start'
+            }`}
+          >
+            <motion.div
+              layout
+              className={`w-3.5 h-3.5 rounded-full shadow ${autoPrint ? 'bg-dark-950' : 'bg-slate-400'}`}
+            />
+          </button>
         </div>
       </div>
 
