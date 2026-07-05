@@ -285,6 +285,7 @@ const Menu = () => {
             .from('tables')
             .select('id, table_number')
             .eq('id', tableParam)
+            .limit(1)
             .single();
 
           if (error || !tableRow) {
@@ -356,6 +357,7 @@ const Menu = () => {
           .from('restaurants')
           .select('*')
           .eq('slug', slug)
+          .limit(1)
           .single();
 
         if (restError || !restData) {
@@ -371,6 +373,7 @@ const Menu = () => {
           .from('restaurant_settings')
           .select('*')
           .eq('restaurant_id', restData.id)
+          .limit(1)
           .single();
         setSettings(settsData);
 
