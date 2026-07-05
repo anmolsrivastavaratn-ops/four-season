@@ -362,7 +362,7 @@ const Menu = () => {
 
         if (restError || !restData) {
           console.error('Restaurant not found:', restError);
-          setMenuError(restError?.message || 'Restaurant not found in database.');
+          setMenuError(restError?.message || `Restaurant not found in database. (Looking for URL: ${slug})`);
           if (!cacheLoaded) setLoading(false);
           return;
         }
