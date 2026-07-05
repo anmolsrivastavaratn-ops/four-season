@@ -286,7 +286,7 @@ const Menu = () => {
             .select('id, table_number')
             .eq('id', tableParam)
             .limit(1)
-            .single();
+            .maybeSingle();
 
           if (error || !tableRow) {
             if (!cachedTableNum) {
@@ -358,7 +358,7 @@ const Menu = () => {
           .select('*')
           .eq('slug', slug)
           .limit(1)
-          .single();
+          .maybeSingle();
 
         if (restError || !restData) {
           console.error('Restaurant not found:', restError);
@@ -374,7 +374,7 @@ const Menu = () => {
           .select('*')
           .eq('restaurant_id', restData.id)
           .limit(1)
-          .single();
+          .maybeSingle();
         setSettings(settsData);
 
         // Fetch categories
