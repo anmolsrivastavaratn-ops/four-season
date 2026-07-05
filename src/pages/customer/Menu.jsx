@@ -436,6 +436,7 @@ const Menu = () => {
           .select('*')
           .eq('restaurant_id', restaurant.id)
           .eq('customer_id', customer.id)
+          .limit(1)
           .single();
         if (data) {
           setLoyaltyPointsInfo(data);
