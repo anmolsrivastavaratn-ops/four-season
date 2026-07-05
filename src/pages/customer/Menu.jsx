@@ -212,6 +212,7 @@ const Menu = () => {
   const [offers, setOffers] = useState([]);
   
   const [loading, setLoading] = useState(true);
+  const [menuError, setMenuError] = useState(null); // Added for debugging
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('');
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -359,6 +360,7 @@ const Menu = () => {
 
         if (restError || !restData) {
           console.error('Restaurant not found:', restError);
+          setMenuError(restError?.message || 'Restaurant not found in database.');
           if (!cacheLoaded) setLoading(false);
           return;
         }
@@ -763,6 +765,17 @@ const Menu = () => {
         <X className="w-16 h-16 text-rose-500 mb-4 stroke-2" />
         <h2 className="text-2xl font-bold font-display text-[#DA291C]">Menu Not Available</h2>
         <p className="text-sm text-stone-500 mt-2 max-w-sm">The restaurant link appears to be invalid. Please verify the URL or scan the table QR code again.</p>
+        
+        {/* Debug information shown if there is an error fetching */}
+        {menuError && (
+          <div className="mt-8 p-4 bg-red-50 border border-red-200 rounded-lg max-w-sm w-full">
+            <p className="text-xs font-bold text-red-600 uppercase tracking-wider mb-1">Debug Error Info</p>
+            <p className="text-xs text-red-500 font-mono break-words">{menuError}</p>
+            <p className="text-[10px] text-red-400 mt-2">
+              If this says "JSON object requested, multiple (or no) rows returned", it usually means the <b>Row Level Security (RLS)</b> for the 'restaurants' table in Supabase is blocking Public Read access for guests.
+            </p>
+          </div>
+        )}
       </div>
     );
   }
