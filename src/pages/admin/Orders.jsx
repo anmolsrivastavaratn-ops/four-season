@@ -82,14 +82,14 @@ const Orders = () => {
       -webkit-print-color-adjust: exact;
     }
     h2 { font-size: 15px; text-align: center; font-weight: 900; text-transform: uppercase; }
-    .divider { text-align: center; color: #000; margin: 5px 0; font-size: 11px; }
-    .meta td { padding: 1px 0; font-size: 11px; }
+    .divider { text-align: center; color: #000; margin: 5px 0; font-size: 11px; font-weight: 900; }
+    .meta td { padding: 1px 0; font-size: 11px; font-weight: 900; }
     .items { width: 100%; border-collapse: collapse; }
     .items th { font-size: 11px; font-weight: 900; padding: 3px 0; }
-    .items td { font-size: 12px; vertical-align: top; }
-    .totals td { padding: 2px 0; font-size: 12px; }
+    .items td { font-size: 12px; vertical-align: top; font-weight: 900; }
+    .totals td { padding: 2px 0; font-size: 12px; font-weight: 900; }
     .grand td { font-size: 14px; font-weight: 900; padding: 4px 0; }
-    .footer { text-align: center; font-size: 10px; margin-top: 10px; color: #333; }
+    .footer { text-align: center; font-size: 10px; margin-top: 10px; color: #000; font-weight: 900; }
     @media print {
       @page { size: 80mm auto; margin: 0mm !important; }
       html, body { width: 80mm; margin: 0; padding: 0; }
@@ -99,9 +99,9 @@ const Orders = () => {
 </head>
 <body>
   <h2>${restaurant?.name || 'RESTAURANT'}</h2>
-  ${settings?.address ? `<div style="text-align:center;font-size:10px;color:#444;">${settings.address}</div>` : ''}
-  ${settings?.phone ? `<div style="text-align:center;font-size:10px;color:#444;">Ph: ${settings.phone}</div>` : ''}
-  ${restaurant?.gst_number ? `<div style="text-align:center;font-size:10px;color:#444;">GSTIN: ${restaurant.gst_number}</div>` : ''}
+  ${settings?.address ? `<div style="text-align:center;font-size:10px;color:#000;font-weight:900;">${settings.address}</div>` : ''}
+  ${settings?.phone ? `<div style="text-align:center;font-size:10px;color:#000;font-weight:900;">Ph: ${settings.phone}</div>` : ''}
+  ${restaurant?.gst_number ? `<div style="text-align:center;font-size:10px;color:#000;font-weight:900;">GSTIN: ${restaurant.gst_number}</div>` : ''}
   <div class="divider">--------------------------------</div>
   
   <table class="meta" style="width:100%;">
@@ -134,8 +134,8 @@ const Orders = () => {
   <div class="divider">--------------------------------</div>
 
   <div class="footer">
-    <div style="font-weight:700;">THANK YOU FOR VISITING!</div>
-    <div>COME BACK SOON</div>
+    <div style="font-weight:900;">THANK YOU FOR VISITING!</div>
+    <div style="font-weight:900;">COME BACK SOON</div>
   </div>
 
   <script>
