@@ -33,20 +33,38 @@ const KOTAutoPrinter = () => {
     const autoPrintEnabled = localStorage.getItem('auto_print_kot') === 'true';
     if (!autoPrintEnabled || loadingOrders || orders.length === 0 || isPrinting) return;
 
+    // Read fresh printed items directly from localStorage to prevent multi-tab print race conditions
+    let freshPrintedIds = {};
+    try {
+      const saved = localStorage.getItem('printed_item_ids');
+      freshPrintedIds = saved ? JSON.parse(saved) : {};
+    } catch (e) {
+      freshPrintedIds = {};
+    }
+
     // Scan for unprinted items in active orders (pending or accepted)
     for (const order of orders) {
       // Only process orders that are in pending or accepted status
       if (order.status !== 'pending' && order.status !== 'accepted') continue;
 
-      const unprintedItems = order.items?.filter(item => !printedItemIds[item.id]) || [];
+      const unprintedItems = order.items?.filter(item => !freshPrintedIds[item.id]) || [];
       if (unprintedItems.length > 0) {
+        // Immediately mark them as printed in localStorage and state BEFORE triggering print dialog.
+        // This blocks other tabs from triggering prints for the same items.
+        const updated = { ...freshPrintedIds };
+        unprintedItems.forEach(item => {
+          updated[item.id] = true;
+        });
+        localStorage.setItem('printed_item_ids', JSON.stringify(updated));
+        setPrintedItemIds(updated);
+
         // Start printing this order's new items
         setIsPrinting(true);
         setCurrentPrint({ order, items: unprintedItems });
         break; // Process one order at a time to avoid browser print blocking/spooling collisions
       }
     }
-  }, [orders, printedItemIds, loadingOrders, isPrinting]);
+  }, [orders, loadingOrders, isPrinting]);
 
   useEffect(() => {
     if (!currentPrint) return;
@@ -57,10 +75,6 @@ const KOTAutoPrinter = () => {
       } catch (e) {
         console.error('KOT Auto-Print error:', e);
       } finally {
-        // Mark these items as printed
-        const itemIds = currentPrint.items.map(item => item.id);
-        markItemsAsPrinted(itemIds);
-        
         // Reset current print state
         setCurrentPrint(null);
         
@@ -73,6 +87,7 @@ const KOTAutoPrinter = () => {
 
     return () => clearTimeout(timer);
   }, [currentPrint]);
+
 
   if (!currentPrint) return null;
 
