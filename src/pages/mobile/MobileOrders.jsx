@@ -20,7 +20,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 const MobileOrders = () => {
   const { orders, loadingOrders, updateOrderStatus } = useOrders();
   const { restaurant, logout, settings } = useAuth();
-  const [activeTab, setActiveTab] = useState('pending'); // pending, accepted, history
+  const requireConfirmation = !settings?.auto_accept_orders;
+  const [activeTab, setActiveTab] = useState(requireConfirmation ? 'pending' : 'accepted'); // pending, accepted, history
   const [actioningOrderId, setActioningOrderId] = useState(null);
 
   // Group and sort orders
@@ -100,7 +101,7 @@ const MobileOrders = () => {
       {/* Navigation Tabs */}
       <nav className="bg-slate-900 px-3 py-2 flex border-b border-slate-800/50 gap-1.5">
         {[
-          { id: 'pending', name: 'New', count: pendingOrders.length, color: 'bg-amber-500/10 text-amber-400 border border-amber-500/20' },
+          ...(requireConfirmation ? [{ id: 'pending', name: 'New', count: pendingOrders.length, color: 'bg-amber-500/10 text-amber-400 border border-amber-500/20' }] : []),
           { id: 'accepted', name: 'Preparing', count: preparingOrders.length, color: 'bg-sky-500/10 text-sky-400 border border-sky-500/20' },
           { id: 'history', name: 'History', count: 0, icon: History, color: 'bg-slate-800 text-slate-400' }
         ].map((tab) => {
@@ -248,7 +249,7 @@ const MobileOrders = () => {
                     </div>
 
                     <div className="flex gap-2 shrink-0">
-                      {order.status === 'pending' && (
+                      {order.status === 'pending' && requireConfirmation && (
                         <>
                           <button
                             disabled={actioningOrderId === order.id}

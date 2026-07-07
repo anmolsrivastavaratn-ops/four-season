@@ -515,7 +515,7 @@ const Orders = () => {
                       <Printer className="w-4.5 h-4.5" />
                     </button>
 
-                    {order.status === 'pending' && (
+                    {order.status === 'pending' && requireConfirmation && (
                       <>
                         <button
                           onClick={() => updateOrderStatus(order.id, 'rejected')}

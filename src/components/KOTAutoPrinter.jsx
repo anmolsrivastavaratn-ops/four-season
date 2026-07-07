@@ -3,7 +3,7 @@ import { useOrders } from '../context/OrderContext';
 import { useAuth } from '../context/AuthContext';
 
 const KOTAutoPrinter = () => {
-  const { orders, loadingOrders } = useOrders();
+  const { orders, loadingOrders, updateOrderStatus } = useOrders();
   const { settings } = useAuth();
   
   const [currentPrint, setCurrentPrint] = useState(null);
@@ -24,6 +24,8 @@ const KOTAutoPrinter = () => {
     const autoPrintEnabled = localStorage.getItem('auto_print_kot') === 'true';
     if (!autoPrintEnabled || loadingOrders || orders.length === 0 || isPrinting) return;
 
+    const autoAccept = settings?.auto_accept_orders === true;
+
     // Read fresh printed items directly from localStorage to prevent multi-tab print race conditions
     let freshPrintedIds = {};
     try {
@@ -33,7 +35,17 @@ const KOTAutoPrinter = () => {
       freshPrintedIds = {};
     }
 
-    // Scan for unprinted items in active orders (ONLY print when status is accepted)
+    // When auto_accept is ON: auto-promote any pending orders to accepted first
+    if (autoAccept) {
+      for (const order of orders) {
+        if (order.status === 'pending') {
+          updateOrderStatus(order.id, 'accepted');
+          return; // Exit and wait for the status update to reflect before printing
+        }
+      }
+    }
+
+    // Scan for unprinted items — ONLY in accepted orders
     for (const order of orders) {
       if (order.status !== 'accepted') continue;
 
@@ -53,7 +65,7 @@ const KOTAutoPrinter = () => {
         break;
       }
     }
-  }, [orders, loadingOrders, isPrinting]);
+  }, [orders, loadingOrders, isPrinting, settings]);
 
   // When currentPrint is set, print using a pop-up window
   useEffect(() => {
