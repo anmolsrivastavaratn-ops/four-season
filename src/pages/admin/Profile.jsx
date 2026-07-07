@@ -16,6 +16,7 @@ const Profile = () => {
   const [address, setAddress] = useState('');
   const [phone, setPhone] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
+  const [gstNumber, setGstNumber] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   // Sync state with loaded restaurant profile
@@ -28,6 +29,7 @@ const Profile = () => {
       setAddress(restaurant.address || '');
       setPhone(restaurant.phone || '');
       setWhatsapp(restaurant.whatsapp || '');
+      setGstNumber(restaurant.gst_number || '');
     }
   }, [restaurant]);
 
@@ -139,7 +141,8 @@ const Profile = () => {
         cover_url: coverUrl.trim(),
         address: address.trim(),
         phone: phone.trim(),
-        whatsapp: whatsapp.trim()
+        whatsapp: whatsapp.trim(),
+        gst_number: gstNumber.trim()
       });
     } catch (err) {
       console.error(err);
@@ -296,6 +299,20 @@ const Profile = () => {
                   className="w-full glass-input"
                   placeholder="e.g. 456 Gourmet Street, Foodville, NY 10001"
                 />
+              </div>
+
+              {/* GST Number */}
+              <div className="space-y-1.5">
+                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-widest">GST Number</label>
+                <input
+                  type="text"
+                  value={gstNumber}
+                  onChange={(e) => setGstNumber(e.target.value.toUpperCase())}
+                  className="w-full glass-input"
+                  placeholder="e.g. 22AAAAA0000A1Z5"
+                  maxLength={15}
+                />
+                <p className="text-[10px] text-slate-500 mt-1">GST number will be printed on bill invoices.</p>
               </div>
 
               <button

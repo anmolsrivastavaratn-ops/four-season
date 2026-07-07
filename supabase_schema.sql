@@ -13,6 +13,7 @@ CREATE TABLE restaurants (
     address TEXT,
     phone TEXT,
     whatsapp TEXT,
+    gst_number TEXT,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 

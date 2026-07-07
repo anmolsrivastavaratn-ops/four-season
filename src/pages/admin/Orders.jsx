@@ -101,6 +101,7 @@ const Orders = () => {
   <h2>${restaurant?.name || 'RESTAURANT'}</h2>
   ${settings?.address ? `<div style="text-align:center;font-size:10px;color:#444;">${settings.address}</div>` : ''}
   ${settings?.phone ? `<div style="text-align:center;font-size:10px;color:#444;">Ph: ${settings.phone}</div>` : ''}
+  ${restaurant?.gst_number ? `<div style="text-align:center;font-size:10px;color:#444;">GSTIN: ${restaurant.gst_number}</div>` : ''}
   <div class="divider">--------------------------------</div>
   
   <table class="meta" style="width:100%;">
@@ -552,6 +553,7 @@ const Orders = () => {
                 <h3 className="text-lg font-black uppercase tracking-tight text-dark-950">{restaurant?.name || 'RESTAURANT'}</h3>
                 {settings?.address && <p className="text-[11px] text-stone-600">{settings.address}</p>}
                 {settings?.phone && <p className="text-[11px] text-stone-600">Ph: {settings.phone}</p>}
+                {restaurant?.gst_number && <p className="text-[11px] text-stone-600">GSTIN: {restaurant.gst_number}</p>}
                 <p className="text-stone-400">--------------------------------</p>
               </div>
 
