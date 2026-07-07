@@ -30,11 +30,11 @@ const printKOTInPopup = (order, items) => {
 <html>
 <head>
   <meta charset="utf-8">
-  <title>KOT</title>
+  <title> </title>
   <style>
-    @page { size: 80mm auto; margin: 0; }
+    @page { size: 80mm auto; margin: 0mm !important; padding: 0; }
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    html, body { width: 80mm; }
+    html, body { width: 80mm; margin: 0; padding: 0; }
     body {
       font-family: 'Courier New', Courier, monospace;
       font-size: 13px;
@@ -52,7 +52,9 @@ const printKOTInPopup = (order, items) => {
     .items th:last-child { text-align: center; }
     .items td { font-size: 13px; vertical-align: top; }
     @media print {
-      html, body { width: 80mm; }
+      @page { size: 80mm auto; margin: 0mm !important; }
+      html, body { width: 80mm; margin: 0; padding: 0; }
+      body { padding: 2mm; }
     }
   </style>
 </head>

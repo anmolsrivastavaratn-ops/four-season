@@ -68,11 +68,11 @@ const Orders = () => {
 <html>
 <head>
   <meta charset="utf-8">
-  <title>Bill</title>
+  <title> </title>
   <style>
-    @page { size: 80mm auto; margin: 0; }
+    @page { size: 80mm auto; margin: 0mm !important; padding: 0; }
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    html, body { width: 80mm; }
+    html, body { width: 80mm; margin: 0; padding: 0; }
     body {
       font-family: 'Courier New', Courier, monospace;
       font-size: 12px;
@@ -89,7 +89,11 @@ const Orders = () => {
     .totals td { padding: 2px 0; font-size: 12px; }
     .grand td { font-size: 14px; font-weight: 900; padding: 4px 0; }
     .footer { text-align: center; font-size: 10px; margin-top: 10px; color: #333; }
-    @media print { html, body { width: 80mm; } }
+    @media print {
+      @page { size: 80mm auto; margin: 0mm !important; }
+      html, body { width: 80mm; margin: 0; padding: 0; }
+      body { padding: 2mm; }
+    }
   </style>
 </head>
 <body>
@@ -175,11 +179,11 @@ const Orders = () => {
 <html>
 <head>
   <meta charset="utf-8">
-  <title>KOT</title>
+  <title> </title>
   <style>
-    @page { size: 80mm auto; margin: 0; }
+    @page { size: 80mm auto; margin: 0mm !important; padding: 0; }
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    html, body { width: 80mm; }
+    html, body { width: 80mm; margin: 0; padding: 0; }
     body {
       font-family: 'Courier New', Courier, monospace;
       font-size: 13px;
@@ -195,7 +199,11 @@ const Orders = () => {
     .items th { font-size: 12px; font-weight: 900; text-align: left; padding: 4px 0; border-bottom: 1px dashed #000; }
     .items th:last-child { text-align: center; }
     .items td { font-size: 13px; vertical-align: top; }
-    @media print { html, body { width: 80mm; } }
+    @media print {
+      @page { size: 80mm auto; margin: 0mm !important; }
+      html, body { width: 80mm; margin: 0; padding: 0; }
+      body { padding: 2mm; }
+    }
   </style>
 </head>
 <body>
