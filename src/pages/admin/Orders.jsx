@@ -16,6 +16,7 @@ import {
   Printer
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { printHTMLDirectly } from '../../utils/qzHelper';
 
 const Orders = () => {
   const { orders, loadingOrders, updateOrderStatus } = useOrders();
@@ -247,7 +248,7 @@ const Orders = () => {
     // Don't auto-print — user will click "Print Invoice" button after optionally toggling GST
   };
 
-  const handleOpenKOT = (order) => {
+  const handleOpenKOT = async (order) => {
     setKotOrder(order);
     
     // Cache printed item IDs to avoid double automatic printing
@@ -262,8 +263,13 @@ const Orders = () => {
       console.error('Error caching printed item IDs:', e);
     }
 
-    // Print KOT immediately via popup
-    openPrintPopup(buildKOTHtml(order));
+    const html = buildKOTHtml(order);
+    const kitchenPrinter = localStorage.getItem('kitchen_printer_name') || 'Kitchen Printer';
+    const qzPrinted = await printHTMLDirectly(kitchenPrinter, html);
+    if (!qzPrinted) {
+      // Print KOT immediately via popup
+      openPrintPopup(html);
+    }
   };
 
 
@@ -633,7 +639,14 @@ const Orders = () => {
                 Close
               </button>
               <button
-                onClick={() => openPrintPopup(buildReceiptHtml(printOrder, applyGST))}
+                onClick={async () => {
+                  const billHtml = buildReceiptHtml(printOrder, applyGST);
+                  const billPrinter = localStorage.getItem('bill_printer_name') || 'Default';
+                  const qzPrinted = await printHTMLDirectly(billPrinter, billHtml);
+                  if (!qzPrinted) {
+                    openPrintPopup(billHtml);
+                  }
+                }}
                 className="flex-1 py-3 rounded-xl bg-brand-500 hover:bg-brand-400 text-dark-950 text-sm font-bold flex items-center justify-center gap-1.5 shadow-lg shadow-brand-500/10 transition-transform active:scale-95"
               >
                 <Printer className="w-4 h-4" />
@@ -719,8 +732,13 @@ const Orders = () => {
                 Close
               </button>
               <button
-                onClick={() => {
-                  openPrintPopup(buildKOTHtml(kotOrder));
+                onClick={async () => {
+                  const kotHtml = buildKOTHtml(kotOrder);
+                  const kitchenPrinter = localStorage.getItem('kitchen_printer_name') || 'Kitchen Printer';
+                  const qzPrinted = await printHTMLDirectly(kitchenPrinter, kotHtml);
+                  if (!qzPrinted) {
+                    openPrintPopup(kotHtml);
+                  }
                 }}
                 className="flex-1 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-sm font-bold flex items-center justify-center gap-1.5 shadow-lg shadow-sky-500/10 transition-transform active:scale-95"
               >

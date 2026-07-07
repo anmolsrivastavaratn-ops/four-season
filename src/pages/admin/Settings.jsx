@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
-import { Settings as SettingsIcon, Shield, DollarSign, Gift, Percent, Save } from 'lucide-react';
+import { Settings as SettingsIcon, Shield, DollarSign, Gift, Percent, Save, Printer } from 'lucide-react';
+import { initQz, getSystemPrinters } from '../../utils/qzHelper';
 
 const Settings = () => {
   const { settings, updateSettings } = useAuth();
@@ -16,6 +17,25 @@ const Settings = () => {
   const [freeItemDescription, setFreeItemDescription] = useState('');
   const [autoAcceptOrders, setAutoAcceptOrders] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+
+  // Printer routing states
+  const [billPrinter, setBillPrinter] = useState(() => localStorage.getItem('bill_printer_name') || 'Default');
+  const [kitchenPrinter, setKitchenPrinter] = useState(() => localStorage.getItem('kitchen_printer_name') || 'Kitchen Printer');
+  const [printersList, setPrintersList] = useState([]);
+  const [qzConnected, setQzConnected] = useState(false);
+
+  // Load available system printers if QZ Tray is active
+  useEffect(() => {
+    const loadPrinters = async () => {
+      const active = await initQz();
+      setQzConnected(active);
+      if (active) {
+        const list = await getSystemPrinters();
+        setPrintersList(list);
+      }
+    };
+    loadPrinters();
+  }, []);
 
   // Sync state with loaded settings
   useEffect(() => {
@@ -54,6 +74,11 @@ const Settings = () => {
         free_item_description: freeItemDescription.trim(),
         auto_accept_orders: autoAcceptOrders
       });
+
+      // Save printers locally (per-device config)
+      localStorage.setItem('bill_printer_name', billPrinter);
+      localStorage.setItem('kitchen_printer_name', kitchenPrinter);
+      
     } catch (err) {
       console.error(err);
       showToast('Error saving settings.', 'error');
@@ -201,6 +226,79 @@ const Settings = () => {
                   </div>
                 </div>
               )}
+            </div>
+
+            {/* 4. Printer Routing Settings (QZ Tray Integration) */}
+            <div className="space-y-4 pt-4 border-t border-dark-800/40">
+              <h3 className="text-base font-bold text-slate-200 flex items-center gap-2 pb-2 border-b border-dark-800/60">
+                <Printer className="w-5 h-5 text-sky-400" />
+                <span>Printer Routing (Local Setup)</span>
+              </h3>
+              
+              <div className="bg-dark-950/60 p-4 border border-dark-800 rounded-2xl space-y-4">
+                <div className="flex justify-between items-center pb-2 border-b border-dark-800/20">
+                  <div>
+                    <p className="text-sm font-bold text-slate-200">QZ Tray Connection</p>
+                    <p className="text-xs text-slate-500">QZ Tray software must be running locally on this computer to print directly.</p>
+                  </div>
+                  <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${qzConnected ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'}`}>
+                    {qzConnected ? 'Active (Connected)' : 'Inactive (Not Running)'}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  {/* Bill/Invoice Printer */}
+                  <div className="space-y-1.5">
+                    <label className="block text-xs font-semibold text-slate-400 uppercase tracking-widest">Bill / Invoice Printer</label>
+                    {qzConnected && printersList.length > 0 ? (
+                      <select
+                        value={billPrinter}
+                        onChange={(e) => setBillPrinter(e.target.value)}
+                        className="w-full glass-input"
+                      >
+                        <option value="Default">Windows Default Printer</option>
+                        {printersList.map((p, idx) => (
+                          <option key={idx} value={p}>{p}</option>
+                        ))}
+                      </select>
+                    ) : (
+                      <input
+                        type="text"
+                        value={billPrinter}
+                        onChange={(e) => setBillPrinter(e.target.value)}
+                        placeholder="e.g. Default"
+                        className="w-full glass-input"
+                      />
+                    )}
+                    <p className="text-[10px] text-slate-500 mt-1">Select or type the printer name for customer bills.</p>
+                  </div>
+
+                  {/* KOT/Kitchen Printer */}
+                  <div className="space-y-1.5">
+                    <label className="block text-xs font-semibold text-slate-400 uppercase tracking-widest">KOT / Kitchen Printer</label>
+                    {qzConnected && printersList.length > 0 ? (
+                      <select
+                        value={kitchenPrinter}
+                        onChange={(e) => setKitchenPrinter(e.target.value)}
+                        className="w-full glass-input"
+                      >
+                        {printersList.map((p, idx) => (
+                          <option key={idx} value={p}>{p}</option>
+                        ))}
+                      </select>
+                    ) : (
+                      <input
+                        type="text"
+                        value={kitchenPrinter}
+                        onChange={(e) => setKitchenPrinter(e.target.value)}
+                        placeholder="e.g. Kitchen Printer"
+                        className="w-full glass-input"
+                      />
+                    )}
+                    <p className="text-[10px] text-slate-500 mt-1">Select or type the printer name for kitchen tickets.</p>
+                  </div>
+                </div>
+              </div>
             </div>
 
             {/* Save settings */}

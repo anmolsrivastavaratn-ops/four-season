@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useOrders } from '../context/OrderContext';
+import { printHTMLDirectly } from '../utils/qzHelper';
 
 const KOTAutoPrinter = () => {
   const { orders, loadingOrders } = useOrders();
@@ -53,11 +54,11 @@ const KOTAutoPrinter = () => {
     }
   }, [orders, loadingOrders, isPrinting]);
 
-  // When currentPrint is set, inject a standalone print iframe and trigger print
+  // When currentPrint is set, print using QZ Tray or fallback to hidden iframe
   useEffect(() => {
     if (!currentPrint) return;
 
-    const timer = setTimeout(() => {
+    const timer = setTimeout(async () => {
       try {
         // Build KOT HTML
         const order = currentPrint.order;
@@ -135,8 +136,17 @@ const KOTAutoPrinter = () => {
 </body>
 </html>`;
 
-        // Create a hidden iframe, write the KOT HTML into it, and print from it
-        // Printing from an iframe on the same origin uses the main window's kiosk-printing flag
+        // 1. Try printing via QZ Tray to the configured Kitchen Printer
+        const kitchenPrinter = localStorage.getItem('kitchen_printer_name') || 'Kitchen Printer';
+        const qzPrinted = await printHTMLDirectly(kitchenPrinter, html);
+        
+        if (qzPrinted) {
+          console.log(`KOT printed successfully via QZ Tray to printer: "${kitchenPrinter}"`);
+          return;
+        }
+
+        // 2. Fallback to browser print using hidden iframe if QZ Tray is not running
+        console.log('QZ Tray not active. Falling back to browser print.');
         let iframe = document.getElementById('kot-print-frame');
         if (!iframe) {
           iframe = document.createElement('iframe');
@@ -156,7 +166,6 @@ const KOTAutoPrinter = () => {
           try {
             iframe.contentWindow.print();
           } catch (e) {
-            // Fallback: try window.print on main window
             console.error('Iframe print failed, trying main window:', e);
             window.print();
           }
