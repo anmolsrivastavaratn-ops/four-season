@@ -84,16 +84,54 @@ html {
   scrollbar-width: none;  /* Firefox */
 }
 
-/* Global Print Styles for Thermal Invoices */
+/* Global Print Styles for Thermal Invoices & KOTs */
 @media print {
-  body * {
+  /* Set minimal print margins and let browser print dialog set the page size naturally */
+  @page {
+    size: auto;
+    margin: 0 !important;
+  }
+
+  /* When printing a receipt or KOT is active, completely hide the rest of the application to prevent layout height leaks */
+  body.printing-receipt-active #root {
+    display: none !important;
+  }
+
+  /* Display the isolated print container with 100% width or safe bounds */
+  body.printing-receipt-active #print-container {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 3mm 4mm !important; /* Elegant margin so text doesn't touch physical paper borders */
+    background: #ffffff !important;
+    box-sizing: border-box !important;
+    font-family: monospace !important;
+  }
+
+  /* Reset outer box styles of the cloned print element inside our container */
+  body.printing-receipt-active #print-container > div {
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  /* Keep original fallback styles just in case print-container didn't mount */
+  body:not(.printing-receipt-active) body * {
     visibility: hidden !important;
   }
-  #printable-receipt, #printable-receipt *,
-  #printable-kot, #printable-kot * {
+  body:not(.printing-receipt-active) #printable-receipt,
+  body:not(.printing-receipt-active) #printable-receipt *,
+  body:not(.printing-receipt-active) #printable-kot,
+  body:not(.printing-receipt-active) #printable-kot * {
     visibility: visible !important;
   }
-  #printable-receipt, #printable-kot {
+  body:not(.printing-receipt-active) #printable-receipt,
+  body:not(.printing-receipt-active) #printable-kot {
     position: absolute !important;
     left: 0 !important;
     top: 0 !important;
@@ -103,18 +141,75 @@ html {
     margin: 0 !important;
     box-shadow: none !important;
     background: white !important;
-    color: black !important;
   }
+
+  /* CRITICAL: Overrides to prevent FADING. Makes every single text and border element pure solid black */
+  #print-container,
+  #print-container * {
+    color: #000000 !important;
+    -webkit-text-fill-color: #000000 !important;
+    text-shadow: none !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    border-color: #000000 !important;
+    /* Thermal paper needs darker fonts to print clearly without fading */
+    font-weight: 700 !important;
+    /* Force exact height fit to content and prevent height leaks */
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+  }
+
+
+  /* Make headings, grand total, table headers and prominent labels extra bold */
+  #print-container h3,
+  #print-container .font-black,
+  #print-container .font-bold {
+    font-weight: 900 !important;
+  }
+
+  /* Force layout helper for font sizing inside thermal receipts */
+  #print-container {
+    font-size: 13px !important;
+    line-height: 1.35 !important;
+  }
+  #print-container h3 {
+    font-size: 16px !important;
+  }
+  #print-container .text-xs {
+    font-size: 11px !important;
+  }
+  #print-container .text-sm {
+    font-size: 13px !important;
+  }
+  #print-container .text-lg {
+    font-size: 15px !important;
+  }
+  #print-container .text-xl {
+    font-size: 17px !important;
+  }
+
   /* Fix parent element overflow/height clipping in print mode */
   html, body, #root, .min-h-screen, main, [role="dialog"], .glass-panel, .glass-card, .fixed, .absolute, div {
     overflow: visible !important;
     max-height: none !important;
     height: auto !important;
+    min-height: 0 !important;
   }
+
+  /* Explicitly reset heights on print container and its contents */
+  body.printing-receipt-active #print-container,
+  body.printing-receipt-active #print-container > div {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
   .no-print {
     display: none !important;
   }
 }
+
 
 /* Admin Console Light Theme Overrides */
 
