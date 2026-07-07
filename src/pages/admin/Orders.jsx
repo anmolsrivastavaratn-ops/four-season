@@ -99,8 +99,8 @@ const Orders = () => {
 </head>
 <body>
   <h2>${restaurant?.name || 'RESTAURANT'}</h2>
-  ${settings?.address ? `<div style="text-align:center;font-size:10px;color:#000;font-weight:900;">${settings.address}</div>` : ''}
-  ${settings?.phone ? `<div style="text-align:center;font-size:10px;color:#000;font-weight:900;">Ph: ${settings.phone}</div>` : ''}
+  ${restaurant?.address ? `<div style="text-align:center;font-size:10px;color:#000;font-weight:900;">${restaurant.address}</div>` : ''}
+  ${restaurant?.phone ? `<div style="text-align:center;font-size:10px;color:#000;font-weight:900;">Ph: ${restaurant.phone}</div>` : ''}
   ${restaurant?.gst_number ? `<div style="text-align:center;font-size:10px;color:#000;font-weight:900;">GSTIN: ${restaurant.gst_number}</div>` : ''}
   <div class="divider">--------------------------------</div>
   
@@ -551,8 +551,8 @@ const Orders = () => {
             <div id="printable-receipt" className="bg-white text-dark-950 p-6 rounded-2xl border border-stone-200 font-mono text-sm max-w-sm mx-auto shadow-sm">
               <div className="text-center space-y-1">
                 <h3 className="text-lg font-black uppercase tracking-tight text-dark-950">{restaurant?.name || 'RESTAURANT'}</h3>
-                {settings?.address && <p className="text-[11px] text-stone-600">{settings.address}</p>}
-                {settings?.phone && <p className="text-[11px] text-stone-600">Ph: {settings.phone}</p>}
+                {restaurant?.address && <p className="text-[11px] text-stone-600">{restaurant.address}</p>}
+                {restaurant?.phone && <p className="text-[11px] text-stone-600">Ph: {restaurant.phone}</p>}
                 {restaurant?.gst_number && <p className="text-[11px] text-stone-600">GSTIN: {restaurant.gst_number}</p>}
                 <p className="text-stone-400">--------------------------------</p>
               </div>
