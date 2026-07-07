@@ -22,7 +22,6 @@ const KOTAutoPrinter = () => {
   useEffect(() => {
     // Read directly to get the latest setting
     const autoPrintEnabled = localStorage.getItem('auto_print_kot') === 'true';
-    const requireAcceptForKot = settings ? !settings.auto_accept_orders : true;
     if (!autoPrintEnabled || loadingOrders || orders.length === 0 || isPrinting) return;
 
     // Read fresh printed items directly from localStorage to prevent multi-tab print race conditions
@@ -34,13 +33,9 @@ const KOTAutoPrinter = () => {
       freshPrintedIds = {};
     }
 
-    // Scan for unprinted items in active orders (respecting confirmation setting)
+    // Scan for unprinted items in active orders (ONLY print when status is accepted)
     for (const order of orders) {
-      const isPrintableStatus = requireAcceptForKot
-        ? order.status === 'accepted'
-        : (order.status === 'pending' || order.status === 'accepted');
-
-      if (!isPrintableStatus) continue;
+      if (order.status !== 'accepted') continue;
 
       const unprintedItems = order.items?.filter(item => !freshPrintedIds[item.id]) || [];
       if (unprintedItems.length > 0) {
@@ -60,7 +55,7 @@ const KOTAutoPrinter = () => {
     }
   }, [orders, loadingOrders, isPrinting]);
 
-  // When currentPrint is set, print using QZ Tray or fallback to hidden iframe
+  // When currentPrint is set, print using a pop-up window
   useEffect(() => {
     if (!currentPrint) return;
 
@@ -72,15 +67,29 @@ const KOTAutoPrinter = () => {
         const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         const orderId = order.id.substring(0, 8).toUpperCase();
 
-        const itemsHtml = items.map(item => `
+        // Read fresh printed items list to identify add-ons
+        let freshPrintedIds = {};
+        try {
+          const saved = localStorage.getItem('printed_item_ids');
+          freshPrintedIds = saved ? JSON.parse(saved) : {};
+        } catch (e) {
+          freshPrintedIds = {};
+        }
+
+        // Identify if this is a subsequent print of items (add-on)
+        const hasPrintedItems = order.items?.some(i => freshPrintedIds[i.id] && !items.some(unprinted => unprinted.id === i.id));
+
+        const itemsHtml = items.map(item => {
+          const isExtra = hasPrintedItems;
+          return `
           <tr>
             <td style="padding:4px 0;font-weight:700;">
-              ${item.name}
+              ${item.name}${isExtra ? ' <span style="font-size:9px;background:#e0f2fe;color:#0369a1;padding:1px 5px;border-radius:8px;">NEW</span>' : ''}
               ${item.variant_name ? `<div style="font-size:10px;color:#666;text-transform:uppercase;margin-top:2px;">${item.variant_name}</div>` : ''}
             </td>
             <td style="padding:4px 0;text-align:center;font-weight:700;font-size:16px;">${item.quantity}</td>
-          </tr>
-        `).join('');
+          </tr>`;
+        }).join('');
 
         const specialHtml = order.special_instructions ? `
           <div style="margin-top:10px;padding:8px;border:2px dashed #999;border-radius:6px;">
@@ -139,34 +148,23 @@ const KOTAutoPrinter = () => {
   </table>
   <div class="divider">--------------------------------</div>
   ${specialHtml}
+
+  <script>
+    window.onload = function() {
+      setTimeout(function() { window.print(); }, 150);
+      window.onafterprint = function() { window.close(); };
+    };
+  </script>
 </body>
 </html>`;
 
-        // Print directly using browser print fallback (hidden iframe)
-        console.log('Triggering direct browser print via hidden iframe.');
-        let iframe = document.getElementById('kot-print-frame');
-        if (!iframe) {
-          iframe = document.createElement('iframe');
-          iframe.id = 'kot-print-frame';
-          iframe.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;overflow:hidden;';
-          document.body.appendChild(iframe);
+        // Print directly using a small popup window which is extremely reliable and styled perfectly
+        console.log('Triggering KOT print via popup window.');
+        const printWindow = window.open('', '_blank', 'width=350,height=600');
+        if (printWindow) {
+          printWindow.document.write(html);
+          printWindow.document.close();
         }
-
-        const iframeDoc = iframe.contentWindow || iframe.contentDocument;
-        const doc = iframeDoc.document || iframeDoc;
-        doc.open();
-        doc.write(html);
-        doc.close();
-
-        // Wait for iframe content to render, then trigger print
-        setTimeout(() => {
-          try {
-            iframe.contentWindow.print();
-          } catch (e) {
-            console.error('Iframe print failed, trying main window:', e);
-            window.print();
-          }
-        }, 200);
 
       } catch (e) {
         console.error('KOT Auto-Print error:', e);
