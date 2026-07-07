@@ -1,3 +1,9 @@
+/* Custom page margins for thermal printer roll sizing */
+@page {
+  size: auto;
+  margin: 0 !important;
+}
+
 /* Fonts loaded via index.html link tag for faster rendering */
 
 @tailwind base;
@@ -86,11 +92,6 @@ html {
 
 /* Global Print Styles for Thermal Invoices & KOTs */
 @media print {
-  /* Set minimal print margins and let browser print dialog set the page size naturally */
-  @page {
-    size: auto;
-    margin: 0 !important;
-  }
 
   /* When printing a receipt or KOT is active, completely hide the rest of the application to prevent layout height leaks */
   body.printing-receipt-active #root {

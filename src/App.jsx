@@ -93,6 +93,12 @@ function App() {
       const activePrint = printableReceipt || printableKot;
 
       if (activePrint) {
+        // Direct style modification forces the browser to apply layout changes immediately
+        const rootEl = document.getElementById('root');
+        if (rootEl) {
+          rootEl.style.display = 'none';
+        }
+
         let printContainer = document.getElementById('print-container');
         if (!printContainer) {
           printContainer = document.createElement('div');
@@ -100,6 +106,7 @@ function App() {
           document.body.appendChild(printContainer);
         }
         
+        printContainer.style.display = 'block';
         printContainer.innerHTML = '';
         const clonedNode = activePrint.cloneNode(true);
         clonedNode.removeAttribute('id');
@@ -111,8 +118,15 @@ function App() {
 
     const handleAfterPrint = () => {
       document.body.classList.remove('printing-receipt-active');
+      
+      const rootEl = document.getElementById('root');
+      if (rootEl) {
+        rootEl.style.removeProperty('display');
+      }
+
       const printContainer = document.getElementById('print-container');
       if (printContainer) {
+        printContainer.style.display = 'none';
         printContainer.innerHTML = '';
       }
     };
@@ -125,6 +139,7 @@ function App() {
       window.removeEventListener('afterprint', handleAfterPrint);
     };
   }, []);
+
 
   if (showSplash) {
     return <SplashScreen />;
