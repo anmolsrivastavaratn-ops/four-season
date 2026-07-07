@@ -1,10 +1,106 @@
 import React, { useEffect, useState } from 'react';
 import { useOrders } from '../context/OrderContext';
 
+/**
+ * Generates a standalone HTML document for a KOT and prints it in a popup window.
+ * This approach completely avoids the main page A4 layout, headers/footers, and page breaks.
+ */
+const printKOTInPopup = (order, items) => {
+  const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const orderId = order.id.substring(0, 8).toUpperCase();
+
+  const itemsHtml = items.map(item => `
+    <tr>
+      <td style="padding:4px 0;font-weight:700;">
+        ${item.name}
+        ${item.variant_name ? `<div style="font-size:10px;color:#666;text-transform:uppercase;margin-top:2px;">${item.variant_name}</div>` : ''}
+      </td>
+      <td style="padding:4px 0;text-align:center;font-weight:700;font-size:16px;">${item.quantity}</td>
+    </tr>
+  `).join('');
+
+  const specialHtml = order.special_instructions ? `
+    <div style="margin-top:10px;padding:8px;border:2px dashed #999;border-radius:6px;">
+      <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#666;margin-bottom:4px;">Special Instructions:</div>
+      <div style="font-size:13px;font-weight:700;">${order.special_instructions}</div>
+    </div>
+  ` : '';
+
+  const html = `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>KOT</title>
+  <style>
+    @page { size: 80mm auto; margin: 0; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 80mm; }
+    body {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 13px;
+      color: #000;
+      padding: 3mm;
+      -webkit-print-color-adjust: exact;
+    }
+    h2 { font-size: 16px; text-align: center; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; }
+    .divider { text-align: center; color: #000; margin: 6px 0; font-size: 12px; }
+    .meta { font-size: 11px; }
+    .meta td { padding: 2px 0; }
+    .table-num { font-size: 20px; font-weight: 900; }
+    .items { width: 100%; border-collapse: collapse; }
+    .items th { font-size: 12px; font-weight: 900; text-align: left; padding: 4px 0; border-bottom: 1px dashed #000; }
+    .items th:last-child { text-align: center; }
+    .items td { font-size: 13px; vertical-align: top; }
+    @media print {
+      html, body { width: 80mm; }
+    }
+  </style>
+</head>
+<body>
+  <h2>KITCHEN ORDER TICKET</h2>
+  <div class="divider">--------------------------------</div>
+  
+  <div class="table-num">TABLE: ${order.table_number}</div>
+  <table class="meta" style="width:100%;">
+    <tr>
+      <td>ORDER: #${orderId}</td>
+      <td style="text-align:right;">${timeStr}</td>
+    </tr>
+  </table>
+  <div class="divider">--------------------------------</div>
+
+  <table class="items">
+    <thead>
+      <tr><th style="width:75%;">ITEM</th><th style="width:25%;text-align:center;">QTY</th></tr>
+    </thead>
+    <tbody>${itemsHtml}</tbody>
+  </table>
+  <div class="divider">--------------------------------</div>
+  ${specialHtml}
+  
+  <script>
+    window.onload = function() {
+      setTimeout(function() { window.print(); }, 100);
+      window.onafterprint = function() { window.close(); };
+    };
+  </script>
+</body>
+</html>`;
+
+  const printWindow = window.open('', '_blank', 'width=350,height=500');
+  if (!printWindow) {
+    console.error('KOT Auto-Print: Popup blocked. Please allow popups.');
+    return false;
+  }
+  printWindow.document.write(html);
+  printWindow.document.close();
+  return true;
+};
+
+
 const KOTAutoPrinter = () => {
   const { orders, loadingOrders } = useOrders();
   
-  const [currentPrint, setCurrentPrint] = useState(null);
   const [isPrinting, setIsPrinting] = useState(false);
 
   // Load printed items from local storage
@@ -16,17 +112,6 @@ const KOTAutoPrinter = () => {
       return {};
     }
   });
-
-  const markItemsAsPrinted = (itemIds) => {
-    setPrintedItemIds(prev => {
-      const updated = { ...prev };
-      itemIds.forEach(id => {
-        updated[id] = true;
-      });
-      localStorage.setItem('printed_item_ids', JSON.stringify(updated));
-      return updated;
-    });
-  };
 
   useEffect(() => {
     // Read directly to get the latest setting
@@ -58,89 +143,23 @@ const KOTAutoPrinter = () => {
         localStorage.setItem('printed_item_ids', JSON.stringify(updated));
         setPrintedItemIds(updated);
 
-        // Start printing this order's new items
+        // Start printing this order's new items via popup window
         setIsPrinting(true);
-        setCurrentPrint({ order, items: unprintedItems });
-        break; // Process one order at a time to avoid browser print blocking/spooling collisions
-      }
-    }
-  }, [orders, loadingOrders, isPrinting]);
-
-  useEffect(() => {
-    if (!currentPrint) return;
-
-    const timer = setTimeout(() => {
-      try {
-        window.print();
-      } catch (e) {
-        console.error('KOT Auto-Print error:', e);
-      } finally {
-        // Reset current print state
-        setCurrentPrint(null);
+        
+        const printed = printKOTInPopup(order, unprintedItems);
         
         // Cooldown between prints to avoid overlapping print window events
         setTimeout(() => {
           setIsPrinting(false);
-        }, 1200);
+        }, printed ? 2000 : 500);
+        
+        break; // Process one order at a time
       }
-    }, 400); // 400ms to allow DOM to render and stabilize
+    }
+  }, [orders, loadingOrders, isPrinting]);
 
-    return () => clearTimeout(timer);
-  }, [currentPrint]);
-
-
-  if (!currentPrint) return null;
-
-  return (
-    <div className="hidden print:block font-mono text-xs">
-      <div id="printable-kot" className="bg-white text-dark-950 p-6 rounded-2xl border border-stone-200 text-sm max-w-sm mx-auto shadow-sm">
-        <div className="text-center space-y-1">
-          <h3 className="text-xl font-black uppercase tracking-tight text-dark-950">KITCHEN ORDER TICKET</h3>
-          <p className="text-stone-400">--------------------------------</p>
-        </div>
-
-        <div className="space-y-1 text-sm font-bold text-dark-950 mt-3">
-          <div className="flex justify-between text-xl">
-            <span>TABLE: {currentPrint.order.table_number}</span>
-          </div>
-          <div className="flex justify-between text-xs font-normal text-stone-700 mt-1">
-            <span>ORDER: #{currentPrint.order.id.substring(0, 8).toUpperCase()}</span>
-            <span>{new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-          </div>
-          <p className="text-stone-400 font-normal mt-2">--------------------------------</p>
-        </div>
-
-        {/* Items Table */}
-        <div className="space-y-2 mt-3 text-sm">
-          <div className="flex justify-between font-black text-dark-950">
-            <span className="w-3/4">ITEM</span>
-            <span className="w-1/4 text-center">QTY</span>
-          </div>
-          <p className="text-stone-400">--------------------------------</p>
-          {currentPrint.items.map((item) => (
-            <div key={item.id} className="flex justify-between font-bold text-dark-950 py-1">
-              <span className="w-3/4 pr-2 flex flex-col justify-center">
-                <span className="flex items-center gap-1">
-                  {item.name} 
-                  <span className="text-[10px] bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-full whitespace-nowrap">NEW</span>
-                </span>
-                {item.variant_name && <span className="text-[10px] text-stone-500 uppercase mt-0.5">{item.variant_name}</span>}
-              </span>
-              <span className="w-1/4 text-center text-lg">{item.quantity}</span>
-            </div>
-          ))}
-          <p className="text-stone-400">--------------------------------</p>
-        </div>
-
-        {currentPrint.order.special_instructions && (
-          <div className="mt-4 p-3 border-2 border-dashed border-stone-300 rounded-lg">
-            <p className="text-xs font-bold uppercase text-stone-500 mb-1">Special Instructions:</p>
-            <p className="text-sm font-bold text-dark-950">{currentPrint.order.special_instructions}</p>
-          </div>
-        )}
-      </div>
-    </div>
-  );
+  // This component no longer renders any DOM - printing is done via popup windows
+  return null;
 };
 
 export default KOTAutoPrinter;

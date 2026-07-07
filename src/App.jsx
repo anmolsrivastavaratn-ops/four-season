@@ -85,61 +85,6 @@ function App() {
     return () => clearTimeout(timer);
   }, []);
 
-  // Print helper for thermal invoices and KOTs to prevent layout/spacing leakage
-  useEffect(() => {
-    const handleBeforePrint = () => {
-      const printableReceipt = document.getElementById('printable-receipt');
-      const printableKot = document.getElementById('printable-kot');
-      const activePrint = printableReceipt || printableKot;
-
-      if (activePrint) {
-        // Direct style modification forces the browser to apply layout changes immediately
-        const rootEl = document.getElementById('root');
-        if (rootEl) {
-          rootEl.style.display = 'none';
-        }
-
-        let printContainer = document.getElementById('print-container');
-        if (!printContainer) {
-          printContainer = document.createElement('div');
-          printContainer.id = 'print-container';
-          document.body.appendChild(printContainer);
-        }
-        
-        printContainer.style.display = 'block';
-        printContainer.innerHTML = '';
-        const clonedNode = activePrint.cloneNode(true);
-        clonedNode.removeAttribute('id');
-        printContainer.appendChild(clonedNode);
-        
-        document.body.classList.add('printing-receipt-active');
-      }
-    };
-
-    const handleAfterPrint = () => {
-      document.body.classList.remove('printing-receipt-active');
-      
-      const rootEl = document.getElementById('root');
-      if (rootEl) {
-        rootEl.style.removeProperty('display');
-      }
-
-      const printContainer = document.getElementById('print-container');
-      if (printContainer) {
-        printContainer.style.display = 'none';
-        printContainer.innerHTML = '';
-      }
-    };
-
-    window.addEventListener('beforeprint', handleBeforePrint);
-    window.addEventListener('afterprint', handleAfterPrint);
-
-    return () => {
-      window.removeEventListener('beforeprint', handleBeforePrint);
-      window.removeEventListener('afterprint', handleAfterPrint);
-    };
-  }, []);
-
 
   if (showSplash) {
     return <SplashScreen />;

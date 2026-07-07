@@ -32,22 +32,208 @@ const Orders = () => {
     localStorage.setItem('auto_print_kot', newVal ? 'true' : 'false');
   };
 
-  useEffect(() => {
-    // Automatically close the print modals after the browser print dialog is closed
-    const handleAfterPrint = () => {
-      setKotOrder(null);
-      setPrintOrder(null);
+  // ── Popup-based thermal print helpers ──
+  // These open a new browser window with ONLY the receipt/KOT HTML.
+  // This avoids A4 page layout, browser headers/footers, and extra blank pages.
+  
+  const openPrintPopup = (htmlContent) => {
+    const printWindow = window.open('', '_blank', 'width=350,height=600');
+    if (!printWindow) return;
+    printWindow.document.write(htmlContent);
+    printWindow.document.close();
+  };
+
+  const buildReceiptHtml = (order, withGST) => {
+    const taxRate = settings?.tax_rate || 5;
+    const subtotal = order.items?.reduce((sum, item) => sum + (item.price * item.quantity), 0) || 0;
+    const tax = withGST ? subtotal * taxRate / 100 : 0;
+    const grandTotal = subtotal + tax;
+    const orderId = order.id.substring(0, 8).toUpperCase();
+    const dateStr = new Date(order.created_at).toLocaleDateString();
+    const timeStr = new Date(order.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const currency = settings?.currency === 'USD' ? '$' : '₹';
+
+    const itemsHtml = order.items?.map(item => `
+      <tr>
+        <td style="padding:3px 0;vertical-align:top;">
+          ${item.name}
+          ${item.variant_name ? `<div style="font-size:9px;color:#666;text-transform:uppercase;margin-top:1px;">${item.variant_name}</div>` : ''}
+        </td>
+        <td style="padding:3px 0;text-align:center;font-weight:700;">x${item.quantity}</td>
+        <td style="padding:3px 0;text-align:right;">${currency}${(item.price * item.quantity).toFixed(2)}</td>
+      </tr>
+    `).join('') || '';
+
+    return `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Bill</title>
+  <style>
+    @page { size: 80mm auto; margin: 0; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 80mm; }
+    body {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 12px;
+      color: #000;
+      padding: 3mm;
+      -webkit-print-color-adjust: exact;
+    }
+    h2 { font-size: 15px; text-align: center; font-weight: 900; text-transform: uppercase; }
+    .divider { text-align: center; color: #000; margin: 5px 0; font-size: 11px; }
+    .meta td { padding: 1px 0; font-size: 11px; }
+    .items { width: 100%; border-collapse: collapse; }
+    .items th { font-size: 11px; font-weight: 900; padding: 3px 0; }
+    .items td { font-size: 12px; vertical-align: top; }
+    .totals td { padding: 2px 0; font-size: 12px; }
+    .grand td { font-size: 14px; font-weight: 900; padding: 4px 0; }
+    .footer { text-align: center; font-size: 10px; margin-top: 10px; color: #333; }
+    @media print { html, body { width: 80mm; } }
+  </style>
+</head>
+<body>
+  <h2>${restaurant?.name || 'RESTAURANT'}</h2>
+  ${settings?.address ? `<div style="text-align:center;font-size:10px;color:#444;">${settings.address}</div>` : ''}
+  ${settings?.phone ? `<div style="text-align:center;font-size:10px;color:#444;">Ph: ${settings.phone}</div>` : ''}
+  <div class="divider">--------------------------------</div>
+  
+  <table class="meta" style="width:100%;">
+    <tr><td>ORDER: #${orderId}</td><td style="text-align:right;">TABLE: ${order.table_number}</td></tr>
+    <tr><td>DATE: ${dateStr}</td><td style="text-align:right;">TIME: ${timeStr}</td></tr>
+    ${order.customer_name ? `<tr><td colspan="2">CUSTOMER: ${order.customer_name}</td></tr>` : ''}
+  </table>
+  <div class="divider">--------------------------------</div>
+
+  <table class="items">
+    <thead>
+      <tr>
+        <th style="text-align:left;width:50%;">ITEM</th>
+        <th style="text-align:center;width:16%;">QTY</th>
+        <th style="text-align:right;width:34%;">AMOUNT</th>
+      </tr>
+    </thead>
+    <tbody>${itemsHtml}</tbody>
+  </table>
+  <div class="divider">--------------------------------</div>
+
+  <table class="totals" style="width:100%;">
+    <tr><td>Subtotal</td><td style="text-align:right;">${currency}${subtotal.toFixed(2)}</td></tr>
+    ${withGST ? `<tr><td>GST (${taxRate}%)</td><td style="text-align:right;">${currency}${tax.toFixed(2)}</td></tr>` : ''}
+  </table>
+  <div class="divider">--------------------------------</div>
+  <table class="grand" style="width:100%;">
+    <tr><td>GRAND TOTAL</td><td style="text-align:right;">${currency}${grandTotal.toFixed(2)}</td></tr>
+  </table>
+  <div class="divider">--------------------------------</div>
+
+  <div class="footer">
+    <div style="font-weight:700;">THANK YOU FOR VISITING!</div>
+    <div>COME BACK SOON</div>
+  </div>
+
+  <script>
+    window.onload = function() {
+      setTimeout(function() { window.print(); }, 100);
+      window.onafterprint = function() { window.close(); };
     };
-    window.addEventListener('afterprint', handleAfterPrint);
-    return () => window.removeEventListener('afterprint', handleAfterPrint);
-  }, []);
+  </script>
+</body>
+</html>`;
+  };
+
+  const buildKOTHtml = (order) => {
+    const orderId = order.id.substring(0, 8).toUpperCase();
+    const timeStr = new Date(order.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+    // Filter items for add-on KOT logic
+    const filteredItems = order.items?.filter(item => {
+      const isAddOn = order.items.some(i => i.status === 'accepted') && order.items.some(i => i.status === 'pending');
+      if (isAddOn) return item.status === 'pending';
+      return true;
+    }) || [];
+
+    const itemsHtml = filteredItems.map(item => {
+      const isExtra = item.status === 'pending' && order.items.some(i => i.status === 'accepted');
+      return `
+      <tr>
+        <td style="padding:4px 0;font-weight:700;">
+          ${item.name}${isExtra ? ' <span style="font-size:9px;background:#e0f2fe;color:#0369a1;padding:1px 5px;border-radius:8px;">NEW</span>' : ''}
+          ${item.variant_name ? `<div style="font-size:10px;color:#666;text-transform:uppercase;margin-top:2px;">${item.variant_name}</div>` : ''}
+        </td>
+        <td style="padding:4px 0;text-align:center;font-weight:700;font-size:16px;">${item.quantity}</td>
+      </tr>`;
+    }).join('');
+
+    const specialHtml = order.special_instructions ? `
+      <div style="margin-top:10px;padding:8px;border:2px dashed #999;border-radius:6px;">
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#666;margin-bottom:4px;">Special Instructions:</div>
+        <div style="font-size:13px;font-weight:700;">${order.special_instructions}</div>
+      </div>` : '';
+
+    return `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>KOT</title>
+  <style>
+    @page { size: 80mm auto; margin: 0; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 80mm; }
+    body {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 13px;
+      color: #000;
+      padding: 3mm;
+      -webkit-print-color-adjust: exact;
+    }
+    h2 { font-size: 16px; text-align: center; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; }
+    .divider { text-align: center; color: #000; margin: 6px 0; font-size: 12px; }
+    .table-num { font-size: 20px; font-weight: 900; }
+    .meta td { padding: 2px 0; font-size: 11px; }
+    .items { width: 100%; border-collapse: collapse; }
+    .items th { font-size: 12px; font-weight: 900; text-align: left; padding: 4px 0; border-bottom: 1px dashed #000; }
+    .items th:last-child { text-align: center; }
+    .items td { font-size: 13px; vertical-align: top; }
+    @media print { html, body { width: 80mm; } }
+  </style>
+</head>
+<body>
+  <h2>KITCHEN ORDER TICKET</h2>
+  <div class="divider">--------------------------------</div>
+  
+  <div class="table-num">TABLE: ${order.table_number}</div>
+  <table class="meta" style="width:100%;">
+    <tr>
+      <td>ORDER: #${orderId}</td>
+      <td style="text-align:right;">${timeStr}</td>
+    </tr>
+  </table>
+  <div class="divider">--------------------------------</div>
+
+  <table class="items">
+    <thead>
+      <tr><th style="width:75%;">ITEM</th><th style="width:25%;text-align:center;">QTY</th></tr>
+    </thead>
+    <tbody>${itemsHtml}</tbody>
+  </table>
+  <div class="divider">--------------------------------</div>
+  ${specialHtml}
+
+  <script>
+    window.onload = function() {
+      setTimeout(function() { window.print(); }, 100);
+      window.onafterprint = function() { window.close(); };
+    };
+  </script>
+</body>
+</html>`;
+  };
 
   const handleOpenPrint = (order) => {
     setPrintOrder(order);
-    setApplyGST(false); // Default to no GST as requested (user must select it if they want to add GST)
-    setTimeout(() => {
-      window.print();
-    }, 150);
+    setApplyGST(false);
+    // Don't auto-print — user will click "Print Invoice" button after optionally toggling GST
   };
 
   const handleOpenKOT = (order) => {
@@ -65,10 +251,10 @@ const Orders = () => {
       console.error('Error caching printed item IDs:', e);
     }
 
-    setTimeout(() => {
-      window.print();
-    }, 150);
+    // Print KOT immediately via popup
+    openPrintPopup(buildKOTHtml(order));
   };
+
 
   const tabs = [
     { id: 'pending', name: 'Pending Orders', color: 'bg-amber-500 text-amber-500' },
@@ -435,7 +621,7 @@ const Orders = () => {
                 Close
               </button>
               <button
-                onClick={() => window.print()}
+                onClick={() => openPrintPopup(buildReceiptHtml(printOrder, applyGST))}
                 className="flex-1 py-3 rounded-xl bg-brand-500 hover:bg-brand-400 text-dark-950 text-sm font-bold flex items-center justify-center gap-1.5 shadow-lg shadow-brand-500/10 transition-transform active:scale-95"
               >
                 <Printer className="w-4 h-4" />
@@ -522,9 +708,7 @@ const Orders = () => {
               </button>
               <button
                 onClick={() => {
-                  // For printing KOT, we only want to print the #printable-kot div.
-                  // CSS rules handling general printing should apply, or user just uses the browser print.
-                  window.print();
+                  openPrintPopup(buildKOTHtml(kotOrder));
                 }}
                 className="flex-1 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-sm font-bold flex items-center justify-center gap-1.5 shadow-lg shadow-sky-500/10 transition-transform active:scale-95"
               >
