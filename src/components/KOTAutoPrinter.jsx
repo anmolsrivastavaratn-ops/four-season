@@ -49,7 +49,14 @@ const KOTAutoPrinter = () => {
     for (const order of orders) {
       if (order.status !== 'accepted') continue;
 
-      const unprintedItems = order.items?.filter(item => !freshPrintedIds[item.id]) || [];
+      // When confirm is ON (autoAccept=false), also check item-level status
+      // New add-on items arrive with status='pending' and must be accepted before printing
+      const unprintedItems = order.items?.filter(item => {
+        if (freshPrintedIds[item.id]) return false; // Already printed
+        if (!autoAccept && item.status === 'pending') return false; // Item not yet accepted
+        return true;
+      }) || [];
+
       if (unprintedItems.length > 0) {
         // Immediately mark them as printed in localStorage BEFORE triggering print
         const updated = { ...freshPrintedIds };
