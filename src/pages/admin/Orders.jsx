@@ -76,6 +76,7 @@ const Orders = () => {
     body {
       font-family: 'Courier New', Courier, monospace;
       font-size: 12px;
+      font-weight: 900;
       color: #000;
       padding: 3mm;
       -webkit-print-color-adjust: exact;
@@ -187,6 +188,7 @@ const Orders = () => {
     body {
       font-family: 'Courier New', Courier, monospace;
       font-size: 13px;
+      font-weight: 900;
       color: #000;
       padding: 3mm;
       -webkit-print-color-adjust: exact;
