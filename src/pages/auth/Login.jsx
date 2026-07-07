@@ -22,6 +22,11 @@ const Login = () => {
     );
   }
 
+  // Automatically route Capacitor mobile wrapper sessions to mobile app screens
+  if (window.Capacitor) {
+    return <Navigate to={session ? "/mobile-orders" : "/mobile-login"} replace />;
+  }
+
   if (session) {
     return <Navigate to="/admin/dashboard" replace />;
   }

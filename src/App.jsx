@@ -14,6 +14,11 @@ import { PageLoader } from './components/LoadingSpinner';
 import ErrorBoundary from './components/ErrorBoundary';
 import KOTAutoPrinter from './components/KOTAutoPrinter';
 
+// Mobile Order App Components
+import MobileProtectedRoute from './components/MobileProtectedRoute';
+import MobileLogin from './pages/mobile/MobileLogin';
+import MobileOrders from './pages/mobile/MobileOrders';
+
 // Customer Pages
 import Menu from './pages/customer/Menu';
 
@@ -100,6 +105,17 @@ function App() {
                 {/* PUBLIC AUTHENTICATION ROUTES */}
                 <Route path="/login" element={<Login />} />
                 <Route path="/register" element={<Register />} />
+                <Route path="/mobile-login" element={<MobileLogin />} />
+                <Route 
+                  path="/mobile-orders" 
+                  element={
+                    <MobileProtectedRoute>
+                      <OrderProvider>
+                        <MobileOrders />
+                      </OrderProvider>
+                    </MobileProtectedRoute>
+                  } 
+                />
 
                 {/* CUSTOMER DIGITAL MENU ROUTE (Cart & Checkout logic active) */}
                 <Route 

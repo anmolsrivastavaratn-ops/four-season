@@ -16,11 +16,10 @@ import {
   Printer
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { printHTMLDirectly } from '../../utils/qzHelper';
 
 const Orders = () => {
   const { orders, loadingOrders, updateOrderStatus } = useOrders();
-  const { settings, restaurant } = useAuth();
+  const { settings, restaurant, updateSettings } = useAuth();
   const [activeTab, setActiveTab] = useState('pending');
   const [printOrder, setPrintOrder] = useState(null);
   const [kotOrder, setKotOrder] = useState(null);
@@ -31,6 +30,18 @@ const Orders = () => {
     const newVal = !autoPrint;
     setAutoPrint(newVal);
     localStorage.setItem('auto_print_kot', newVal ? 'true' : 'false');
+  };
+
+  const requireConfirmation = !settings?.auto_accept_orders;
+
+  const toggleConfirmationMode = async () => {
+    try {
+      await updateSettings({
+        auto_accept_orders: !settings?.auto_accept_orders
+      });
+    } catch (err) {
+      console.error('Error toggling confirmation mode:', err);
+    }
   };
 
   // ── Popup-based thermal print helpers ──
@@ -264,12 +275,8 @@ const Orders = () => {
     }
 
     const html = buildKOTHtml(order);
-    const kitchenPrinter = localStorage.getItem('kitchen_printer_name') || 'Kitchen Printer';
-    const qzPrinted = await printHTMLDirectly(kitchenPrinter, html);
-    if (!qzPrinted) {
-      // Print KOT immediately via popup
-      openPrintPopup(html);
-    }
+    // Print KOT directly via browser popup
+    openPrintPopup(html);
   };
 
 
@@ -329,6 +336,26 @@ const Orders = () => {
             <motion.div
               layout
               className={`w-3.5 h-3.5 rounded-full shadow ${autoPrint ? 'bg-dark-950' : 'bg-slate-400'}`}
+            />
+          </button>
+        </div>
+
+        {/* Require Acceptance Toggle in Live Orders Screen Header */}
+        <div className="flex items-center gap-3 bg-dark-900/60 border border-dark-800 px-4 py-2.5 rounded-2xl shrink-0 self-start sm:self-center">
+          <Clock className={`w-4.5 h-4.5 ${requireConfirmation ? 'text-brand-400 animate-pulse' : 'text-slate-500'}`} />
+          <div className="flex flex-col">
+            <span className="text-xs font-bold text-slate-200 leading-none">Confirm before KOT</span>
+            <span className="text-[9px] text-slate-500 mt-0.5">{requireConfirmation ? 'Must accept on app' : 'Print instantly'}</span>
+          </div>
+          <button
+            onClick={toggleConfirmationMode}
+            className={`w-9 h-5 rounded-full p-0.5 transition-all cursor-pointer border flex items-center relative ${
+              requireConfirmation ? 'bg-brand-500 border-brand-500 justify-end' : 'bg-dark-950 border-dark-800 justify-start'
+            }`}
+          >
+            <motion.div
+              layout
+              className={`w-3.5 h-3.5 rounded-full shadow ${requireConfirmation ? 'bg-dark-950' : 'bg-slate-400'}`}
             />
           </button>
         </div>

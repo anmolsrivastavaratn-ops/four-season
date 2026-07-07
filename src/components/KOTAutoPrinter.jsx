@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { useOrders } from '../context/OrderContext';
-import { printHTMLDirectly } from '../utils/qzHelper';
+import { useAuth } from '../context/AuthContext';
 
 const KOTAutoPrinter = () => {
   const { orders, loadingOrders } = useOrders();
+  const { settings } = useAuth();
   
   const [currentPrint, setCurrentPrint] = useState(null);
   const [isPrinting, setIsPrinting] = useState(false);
@@ -21,6 +22,7 @@ const KOTAutoPrinter = () => {
   useEffect(() => {
     // Read directly to get the latest setting
     const autoPrintEnabled = localStorage.getItem('auto_print_kot') === 'true';
+    const requireAcceptForKot = settings ? !settings.auto_accept_orders : true;
     if (!autoPrintEnabled || loadingOrders || orders.length === 0 || isPrinting) return;
 
     // Read fresh printed items directly from localStorage to prevent multi-tab print race conditions
@@ -32,9 +34,13 @@ const KOTAutoPrinter = () => {
       freshPrintedIds = {};
     }
 
-    // Scan for unprinted items in active orders (pending or accepted)
+    // Scan for unprinted items in active orders (respecting confirmation setting)
     for (const order of orders) {
-      if (order.status !== 'pending' && order.status !== 'accepted') continue;
+      const isPrintableStatus = requireAcceptForKot
+        ? order.status === 'accepted'
+        : (order.status === 'pending' || order.status === 'accepted');
+
+      if (!isPrintableStatus) continue;
 
       const unprintedItems = order.items?.filter(item => !freshPrintedIds[item.id]) || [];
       if (unprintedItems.length > 0) {
@@ -136,17 +142,8 @@ const KOTAutoPrinter = () => {
 </body>
 </html>`;
 
-        // 1. Try printing via QZ Tray to the configured Kitchen Printer
-        const kitchenPrinter = localStorage.getItem('kitchen_printer_name') || 'Kitchen Printer';
-        const qzPrinted = await printHTMLDirectly(kitchenPrinter, html);
-        
-        if (qzPrinted) {
-          console.log(`KOT printed successfully via QZ Tray to printer: "${kitchenPrinter}"`);
-          return;
-        }
-
-        // 2. Fallback to browser print using hidden iframe if QZ Tray is not running
-        console.log('QZ Tray not active. Falling back to browser print.');
+        // Print directly using browser print fallback (hidden iframe)
+        console.log('Triggering direct browser print via hidden iframe.');
         let iframe = document.getElementById('kot-print-frame');
         if (!iframe) {
           iframe = document.createElement('iframe');
