@@ -103,7 +103,6 @@ if "%TARGET_PATH%"=="" (
 
 :: Replace single backslashes with double backslashes for VBScript
 set "ESC_PATH=%TARGET_PATH:\\=\\\\%"
-set "ESC_PATH=%ESC_PATH:\=\\%"
 
 set SCRIPT="%TEMP%\\CreateShortcut.vbs"
 echo Set oWS = WScript.CreateObject("WScript.Shell") > %SCRIPT%
