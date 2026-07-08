@@ -245,7 +245,6 @@ const Orders = () => {
   </script>
 </body>
 </html>`;
-  };l>`;
   };
 
   const handleOpenPrint = (order) => {
