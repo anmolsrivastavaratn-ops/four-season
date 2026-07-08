@@ -23,7 +23,7 @@ const Orders = () => {
   const [activeTab, setActiveTab] = useState('pending');
   const [printOrder, setPrintOrder] = useState(null);
   const [kotOrder, setKotOrder] = useState(null);
-  const [applyGST, setApplyGST] = useState(false);
+  const [applyGST, setApplyGST] = useState(true);
   const [autoPrint, setAutoPrint] = useState(() => localStorage.getItem('auto_print_kot') === 'true');
 
   const toggleAutoPrint = () => {
@@ -67,12 +67,12 @@ const Orders = () => {
 
     const itemsHtml = order.items?.map(item => `
       <tr>
-        <td style="padding:3px 0;vertical-align:top;">
+        <td style="padding:4px 0;vertical-align:top;font-weight:900;">
           ${item.name}
-          ${item.variant_name ? `<div style="font-size:9px;color:#666;text-transform:uppercase;margin-top:1px;">${item.variant_name}</div>` : ''}
+          ${item.variant_name ? `<div style="font-size:10px;color:#000;text-transform:uppercase;margin-top:2px;font-weight:900;">${item.variant_name}</div>` : ''}
         </td>
-        <td style="padding:3px 0;text-align:center;font-weight:700;">x${item.quantity}</td>
-        <td style="padding:3px 0;text-align:right;">${currency}${(item.price * item.quantity).toFixed(2)}</td>
+        <td style="padding:4px 0;text-align:center;font-weight:900;font-size:13px;">x${item.quantity}</td>
+        <td style="padding:4px 0;text-align:right;font-weight:900;font-size:13px;">${currency}${(item.price * item.quantity).toFixed(2)}</td>
       </tr>
     `).join('') || '';
 
@@ -83,45 +83,42 @@ const Orders = () => {
   <title> </title>
   <style>
     @page { size: 80mm auto; margin: 0mm !important; padding: 0; }
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important; font-weight: 900 !important; }
     html, body { width: 80mm; margin: 0; padding: 0; }
     body {
-      font-family: 'Courier New', Courier, monospace;
-      font-size: 12px;
-      font-weight: 900;
       color: #000;
-      padding: 3mm;
+      padding: 4mm;
       -webkit-print-color-adjust: exact;
     }
-    h2 { font-size: 15px; text-align: center; font-weight: 900; text-transform: uppercase; }
-    .divider { text-align: center; color: #000; margin: 5px 0; font-size: 11px; font-weight: 900; }
-    .meta td { padding: 1px 0; font-size: 11px; font-weight: 900; }
-    .items { width: 100%; border-collapse: collapse; }
-    .items th { font-size: 11px; font-weight: 900; padding: 3px 0; }
-    .items td { font-size: 12px; vertical-align: top; font-weight: 900; }
-    .totals td { padding: 2px 0; font-size: 12px; font-weight: 900; }
-    .grand td { font-size: 14px; font-weight: 900; padding: 4px 0; }
-    .footer { text-align: center; font-size: 10px; margin-top: 10px; color: #000; font-weight: 900; }
+    h2 { font-size: 18px; text-align: center; text-transform: uppercase; margin-bottom: 4px; }
+    .divider { border-top: 2px dashed #000; margin: 8px 0; height: 0; }
+    .meta td { padding: 2px 0; font-size: 13px; }
+    .items { width: 100%; border-collapse: collapse; margin-top: 4px; }
+    .items th { font-size: 13px; padding: 5px 0; border-bottom: 2px solid #000; }
+    .items td { font-size: 13px; vertical-align: top; padding: 5px 0; }
+    .totals td { padding: 3px 0; font-size: 13px; }
+    .grand td { font-size: 16px; padding: 6px 0; border-top: 2px solid #000; border-bottom: 2px solid #000; }
+    .footer { text-align: center; font-size: 11px; margin-top: 15px; color: #000; line-height: 1.4; }
     @media print {
       @page { size: 80mm auto; margin: 0mm !important; }
       html, body { width: 80mm; margin: 0; padding: 0; }
-      body { padding: 2mm; }
+      body { padding: 3mm; }
     }
   </style>
 </head>
 <body>
   <h2>${restaurant?.name || 'RESTAURANT'}</h2>
-  ${restaurant?.address ? `<div style="text-align:center;font-size:10px;color:#000;font-weight:900;">${restaurant.address}</div>` : ''}
-  ${restaurant?.phone ? `<div style="text-align:center;font-size:10px;color:#000;font-weight:900;">Ph: ${restaurant.phone}</div>` : ''}
-  ${restaurant?.gst_number ? `<div style="text-align:center;font-size:10px;color:#000;font-weight:900;">GSTIN: ${restaurant.gst_number}</div>` : ''}
-  <div class="divider">--------------------------------</div>
+  ${restaurant?.address ? `<div style="text-align:center;font-size:11px;color:#000;font-weight:900;margin-top:2px;">${restaurant.address}</div>` : ''}
+  ${restaurant?.phone ? `<div style="text-align:center;font-size:11px;color:#000;font-weight:900;margin-top:2px;">Ph: ${restaurant.phone}</div>` : ''}
+  ${restaurant?.gst_number ? `<div style="text-align:center;font-size:11px;color:#000;font-weight:900;margin-top:2px;">GSTIN: ${restaurant.gst_number}</div>` : ''}
+  <div class="divider"></div>
   
   <table class="meta" style="width:100%;">
     <tr><td>ORDER: #${orderId}</td><td style="text-align:right;">TABLE: ${order.table_number}</td></tr>
     <tr><td>DATE: ${dateStr}</td><td style="text-align:right;">TIME: ${timeStr}</td></tr>
     ${order.customer_name ? `<tr><td colspan="2">CUSTOMER: ${order.customer_name}</td></tr>` : ''}
   </table>
-  <div class="divider">--------------------------------</div>
+  <div class="divider"></div>
 
   <table class="items">
     <thead>
@@ -133,21 +130,21 @@ const Orders = () => {
     </thead>
     <tbody>${itemsHtml}</tbody>
   </table>
-  <div class="divider">--------------------------------</div>
+  <div class="divider"></div>
 
   <table class="totals" style="width:100%;">
     <tr><td>Subtotal</td><td style="text-align:right;">${currency}${subtotal.toFixed(2)}</td></tr>
     ${withGST ? `<tr><td>GST (${taxRate}%)</td><td style="text-align:right;">${currency}${tax.toFixed(2)}</td></tr>` : ''}
   </table>
-  <div class="divider">--------------------------------</div>
+  <div class="divider"></div>
   <table class="grand" style="width:100%;">
     <tr><td>GRAND TOTAL</td><td style="text-align:right;">${currency}${grandTotal.toFixed(2)}</td></tr>
   </table>
-  <div class="divider">--------------------------------</div>
+  <div class="divider"></div>
 
   <div class="footer">
     <div style="font-weight:900;">THANK YOU FOR VISITING!</div>
-    <div style="font-weight:900;">COME BACK SOON</div>
+    <div style="font-weight:900; margin-top:2px;">COME BACK SOON</div>
   </div>
 
   <script>
@@ -175,18 +172,18 @@ const Orders = () => {
       const isExtra = item.status === 'pending' && order.items.some(i => i.status === 'accepted');
       return `
       <tr>
-        <td style="padding:4px 0;font-weight:700;">
-          ${item.name}${isExtra ? ' <span style="font-size:9px;background:#e0f2fe;color:#0369a1;padding:1px 5px;border-radius:8px;">NEW</span>' : ''}
-          ${item.variant_name ? `<div style="font-size:10px;color:#666;text-transform:uppercase;margin-top:2px;">${item.variant_name}</div>` : ''}
+        <td style="padding:6px 0;font-weight:900;font-size:14px;">
+          ${item.name}${isExtra ? ' <span style="font-size:10px;background:#000;color:#fff;padding:2px 6px;border-radius:4px;font-weight:900;">NEW</span>' : ''}
+          ${item.variant_name ? `<div style="font-size:11px;color:#000;text-transform:uppercase;margin-top:3px;font-weight:900;">${item.variant_name}</div>` : ''}
         </td>
-        <td style="padding:4px 0;text-align:center;font-weight:700;font-size:16px;">${item.quantity}</td>
+        <td style="padding:6px 0;text-align:center;font-weight:900;font-size:18px;">${item.quantity}</td>
       </tr>`;
     }).join('');
 
     const specialHtml = order.special_instructions ? `
-      <div style="margin-top:10px;padding:8px;border:2px dashed #999;border-radius:6px;">
-        <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#666;margin-bottom:4px;">Special Instructions:</div>
-        <div style="font-size:13px;font-weight:700;">${order.special_instructions}</div>
+      <div style="margin-top:12px;padding:10px;border:3px dashed #000;border-radius:8px;">
+        <div style="font-size:11px;font-weight:900;text-transform:uppercase;color:#000;margin-bottom:4px;">Special Instructions:</div>
+        <div style="font-size:14px;font-weight:900;">${order.special_instructions}</div>
       </div>` : '';
 
     return `<!DOCTYPE html>
@@ -196,34 +193,31 @@ const Orders = () => {
   <title> </title>
   <style>
     @page { size: 80mm auto; margin: 0mm !important; padding: 0; }
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important; font-weight: 900 !important; }
     html, body { width: 80mm; margin: 0; padding: 0; }
     body {
-      font-family: 'Courier New', Courier, monospace;
-      font-size: 13px;
-      font-weight: 900;
       color: #000;
-      padding: 3mm;
+      padding: 4mm;
       -webkit-print-color-adjust: exact;
     }
-    h2 { font-size: 16px; text-align: center; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; }
-    .divider { text-align: center; color: #000; margin: 6px 0; font-size: 12px; }
-    .table-num { font-size: 20px; font-weight: 900; }
-    .meta td { padding: 2px 0; font-size: 11px; }
-    .items { width: 100%; border-collapse: collapse; }
-    .items th { font-size: 12px; font-weight: 900; text-align: left; padding: 4px 0; border-bottom: 1px dashed #000; }
+    h2 { font-size: 18px; text-align: center; text-transform: uppercase; letter-spacing: 1px; }
+    .divider { border-top: 2px dashed #000; margin: 8px 0; height: 0; }
+    .table-num { font-size: 24px; font-weight: 900; margin-top: 4px; }
+    .meta td { padding: 2px 0; font-size: 12px; }
+    .items { width: 100%; border-collapse: collapse; margin-top: 4px; }
+    .items th { font-size: 13px; text-align: left; padding: 6px 0; border-bottom: 2px solid #000; }
     .items th:last-child { text-align: center; }
-    .items td { font-size: 13px; vertical-align: top; }
+    .items td { vertical-align: top; }
     @media print {
       @page { size: 80mm auto; margin: 0mm !important; }
       html, body { width: 80mm; margin: 0; padding: 0; }
-      body { padding: 2mm; }
+      body { padding: 3mm; }
     }
   </style>
 </head>
 <body>
   <h2>KITCHEN ORDER TICKET</h2>
-  <div class="divider">--------------------------------</div>
+  <div class="divider"></div>
   
   <div class="table-num">TABLE: ${order.table_number}</div>
   <table class="meta" style="width:100%;">
@@ -232,7 +226,7 @@ const Orders = () => {
       <td style="text-align:right;">${timeStr}</td>
     </tr>
   </table>
-  <div class="divider">--------------------------------</div>
+  <div class="divider"></div>
 
   <table class="items">
     <thead>
@@ -240,7 +234,7 @@ const Orders = () => {
     </thead>
     <tbody>${itemsHtml}</tbody>
   </table>
-  <div class="divider">--------------------------------</div>
+  <div class="divider"></div>
   ${specialHtml}
 
   <script>
@@ -251,11 +245,12 @@ const Orders = () => {
   </script>
 </body>
 </html>`;
+  };l>`;
   };
 
   const handleOpenPrint = (order) => {
     setPrintOrder(order);
-    setApplyGST(false);
+    setApplyGST(true);
     // Don't auto-print — user will click "Print Invoice" button after optionally toggling GST
   };
 
@@ -581,16 +576,16 @@ const Orders = () => {
             </div>
 
             {/* Receipt layout container */}
-            <div id="printable-receipt" className="bg-white text-dark-950 p-6 rounded-2xl border border-stone-200 font-mono text-sm max-w-sm mx-auto shadow-sm">
+            <div id="printable-receipt" className="bg-white text-dark-950 p-6 rounded-2xl border border-stone-300 font-sans text-sm max-w-sm mx-auto shadow-sm" style={{ fontWeight: 900 }}>
               <div className="text-center space-y-1">
                 <h3 className="text-lg font-black uppercase tracking-tight text-dark-950">{restaurant?.name || 'RESTAURANT'}</h3>
-                {restaurant?.address && <p className="text-[11px] text-stone-600">{restaurant.address}</p>}
-                {restaurant?.phone && <p className="text-[11px] text-stone-600">Ph: {restaurant.phone}</p>}
-                {restaurant?.gst_number && <p className="text-[11px] text-stone-600">GSTIN: {restaurant.gst_number}</p>}
-                <p className="text-stone-400">--------------------------------</p>
+                {restaurant?.address && <p className="text-[11px] text-stone-900 font-black">{restaurant.address}</p>}
+                {restaurant?.phone && <p className="text-[11px] text-stone-900 font-black">Ph: {restaurant.phone}</p>}
+                {restaurant?.gst_number && <p className="text-[11px] text-stone-900 font-black">GSTIN: {restaurant.gst_number}</p>}
+                <div className="border-t-2 border-dashed border-dark-950 my-3"></div>
               </div>
 
-              <div className="space-y-1 text-xs text-stone-700 mt-3">
+              <div className="space-y-1 text-xs text-stone-900 mt-3 font-black">
                 <div className="flex justify-between">
                   <span>ORDER: #{printOrder.id.substring(0, 8).toUpperCase()}</span>
                   <span>TABLE: {printOrder.table_number}</span>
@@ -600,45 +595,45 @@ const Orders = () => {
                   <span>TIME: {new Date(printOrder.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                 </div>
                 {printOrder.customer_name && <div>CUSTOMER: {printOrder.customer_name}</div>}
-                <p className="text-stone-400">--------------------------------</p>
+                <div className="border-t-2 border-dashed border-dark-950 my-3"></div>
               </div>
 
               {/* Items Table */}
-              <div className="space-y-2 mt-3 text-xs">
+              <div className="space-y-2 mt-3 text-xs font-black">
                 <div className="flex justify-between font-black text-dark-950">
                   <span className="w-1/2">ITEM</span>
                   <span className="w-1/6 text-center">QTY</span>
                   <span className="w-1/3 text-right">AMOUNT</span>
                 </div>
-                <p className="text-stone-400">--------------------------------</p>
+                <div className="border-t-2 border-dark-950 my-2"></div>
                 {printOrder.items?.map((item) => (
-                  <div key={item.id} className="flex justify-between text-sm py-1 border-b border-gray-100 last:border-0 items-start">
-                    <span className="w-1/2 flex-1">
+                  <div key={item.id} className="flex justify-between text-sm py-1 border-b border-gray-200 last:border-0 items-start font-black text-stone-900">
+                    <span className="w-1/2 flex-1 font-black">
                       {item.name}
-                      {item.variant_name && <span className="block text-[10px] text-gray-500 font-bold uppercase mt-0.5">{item.variant_name}</span>}
+                      {item.variant_name && <span className="block text-[10px] text-stone-750 font-black uppercase mt-0.5">{item.variant_name}</span>}
                     </span>
-                    <span className="w-1/4 text-center font-bold">x{item.quantity}</span>
-                    <span className="w-1/3 text-right">₹{(item.price * item.quantity).toFixed(2)}</span>
+                    <span className="w-1/4 text-center font-black">x{item.quantity}</span>
+                    <span className="w-1/3 text-right font-black">₹{(item.price * item.quantity).toFixed(2)}</span>
                   </div>
                 ))}
-                <p className="text-stone-400">--------------------------------</p>
+                <div className="border-t-2 border-dark-950 my-2"></div>
               </div>
 
               {/* Bill Totals */}
-              <div className="space-y-1.5 text-xs text-stone-800 mt-4">
-                <div className="flex justify-between">
+              <div className="space-y-1.5 text-xs text-stone-900 mt-4 font-black">
+                <div className="flex justify-between font-black">
                   <span>Subtotal</span>
                   <span>₹{parseFloat(printOrder.items?.reduce((sum, item) => sum + (item.price * item.quantity), 0) || 0).toFixed(2)}</span>
                 </div>
                 
                 {applyGST && (
-                  <div className="flex justify-between text-[11px] text-stone-700">
+                  <div className="flex justify-between text-[11px] font-black">
                     <span>{`GST (${settings?.tax_rate || 5}%)`}</span>
                     <span>₹{parseFloat(printOrder.items?.reduce((sum, item) => sum + (item.price * item.quantity), 0) * (settings?.tax_rate || 5) / 100).toFixed(2)}</span>
                   </div>
                 )}
 
-                <p className="text-stone-400">--------------------------------</p>
+                <div className="border-t-2 border-dashed border-dark-950 my-3"></div>
                 <div className="flex justify-between text-sm font-black text-dark-950">
                   <span>GRAND TOTAL</span>
                   <span>
@@ -648,12 +643,12 @@ const Orders = () => {
                     ).toFixed(2)}
                   </span>
                 </div>
-                <p className="text-stone-400">--------------------------------</p>
+                <div className="border-t-2 border-dashed border-dark-950 my-3"></div>
               </div>
 
-              <div className="text-center text-[10px] text-stone-500 mt-6 space-y-1">
-                <p className="font-bold">THANK YOU FOR VISITING!</p>
-                <p>COME BACK SOON</p>
+              <div className="text-center text-[10px] text-stone-900 mt-6 space-y-1 font-black">
+                <p className="font-black">THANK YOU FOR VISITING!</p>
+                <p className="font-black">COME BACK SOON</p>
               </div>
             </div>
 
