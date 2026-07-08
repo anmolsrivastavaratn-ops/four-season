@@ -56,18 +56,18 @@ const Orders = () => {
       const isExtra = item.status === 'pending' && order.items.some(i => i.status === 'accepted');
       return `
       <tr>
-        <td style="padding:6px 0;font-weight:900;font-size:14px;">
-          ${item.name}${isExtra ? ' <span style="font-size:10px;background:#000;color:#fff;padding:2px 6px;border-radius:4px;font-weight:900;">NEW</span>' : ''}
-          ${item.variant_name ? `<div style="font-size:11px;color:#000;text-transform:uppercase;margin-top:3px;font-weight:900;">${item.variant_name}</div>` : ''}
+        <td style="padding:5px 0;font-weight:900;font-size:15px;text-transform:uppercase;font-family:'Courier New', Courier, monospace;">
+          ${item.name}${isExtra ? ' <span style="font-size:11px;background:#000000;color:#ffffff;padding:1px 4px;border-radius:3px;font-weight:900;margin-left:4px;display:inline-block;font-family:sans-serif;">NEW</span>' : ''}
+          ${item.variant_name ? `<div style="font-size:12px;color:#000;text-transform:uppercase;margin-top:2px;font-weight:900;font-family:'Courier New', Courier, monospace;">${item.variant_name}</div>` : ''}
         </td>
-        <td style="padding:6px 0;text-align:center;font-weight:900;font-size:18px;">${item.quantity}</td>
+        <td style="padding:5px 0;text-align:center;font-weight:900;font-size:18px;font-family:'Courier New', Courier, monospace;">${item.quantity}</td>
       </tr>`;
     }).join('');
 
     const specialHtml = order.special_instructions ? `
-      <div style="margin-top:12px;padding:10px;border:3px dashed #000;border-radius:8px;">
+      <div style="margin-top:12px;padding:8px;border:2px dashed #000;border-radius:6px;font-family:'Courier New', Courier, monospace;">
         <div style="font-size:11px;font-weight:900;text-transform:uppercase;color:#000;margin-bottom:4px;">Special Instructions:</div>
-        <div style="font-size:14px;font-weight:900;">${order.special_instructions}</div>
+        <div style="font-size:15px;font-weight:900;">${order.special_instructions}</div>
       </div>` : '';
 
     return `<!DOCTYPE html>
@@ -77,31 +77,30 @@ const Orders = () => {
   <title> </title>
   <style>
     @page { size: 80mm auto; margin: 0mm !important; padding: 0; }
-    * { margin: 0; padding: 0; box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important; font-weight: 900 !important; }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Courier New', Courier, monospace !important; font-weight: 900 !important; }
     html, body { width: 80mm; margin: 0; padding: 0; }
     body {
       color: #000;
-      padding: 4mm;
-      -webkit-print-color-adjust: exact;
+      padding: 3mm;
     }
     h2 { font-size: 18px; text-align: center; text-transform: uppercase; letter-spacing: 1px; }
-    .divider { border-top: 2px dashed #000; margin: 8px 0; height: 0; }
-    .table-num { font-size: 24px; font-weight: 900; margin-top: 4px; }
-    .meta td { padding: 2px 0; font-size: 12px; }
-    .items { width: 100%; border-collapse: collapse; margin-top: 4px; }
-    .items th { font-size: 13px; text-align: left; padding: 6px 0; border-bottom: 2px solid #000; }
+    .divider { text-align: center; color: #000; margin: 6px 0; font-size: 14px; }
+    .table-num { font-size: 24px; margin-bottom: 2px; }
+    .meta td { padding: 2px 0; font-size: 13px; }
+    .items { width: 100%; border-collapse: collapse; }
+    .items th { font-size: 13px; text-align: left; padding: 5px 0; border-bottom: 2px solid #000; }
     .items th:last-child { text-align: center; }
-    .items td { vertical-align: top; }
+    .items td { font-size: 15px; vertical-align: top; }
     @media print {
       @page { size: 80mm auto; margin: 0mm !important; }
       html, body { width: 80mm; margin: 0; padding: 0; }
-      body { padding: 3mm; }
+      body { padding: 2mm; }
     }
   </style>
 </head>
 <body>
-  <h2>KITCHEN ORDER TICKET</h2>
-  <div class="divider"></div>
+  <h2>KITCHEN ORDER</h2>
+  <div class="divider">--------------------------------</div>
   
   <div class="table-num">TABLE: ${order.table_number}</div>
   <table class="meta" style="width:100%;">

@@ -94,18 +94,18 @@ const KOTAutoPrinter = () => {
           const isExtra = hasPrintedItems;
           return `
           <tr>
-            <td style="padding:4px 0;font-weight:700;">
-              ${item.name}${isExtra ? ' <span style="font-size:9px;background:#e0f2fe;color:#0369a1;padding:1px 5px;border-radius:8px;">NEW</span>' : ''}
-              ${item.variant_name ? `<div style="font-size:10px;color:#666;text-transform:uppercase;margin-top:2px;">${item.variant_name}</div>` : ''}
+            <td style="padding:5px 0;font-weight:900;font-size:15px;text-transform:uppercase;font-family:'Courier New', Courier, monospace;">
+              ${item.name}${isExtra ? ' <span style="font-size:11px;background:#000000;color:#ffffff;padding:1px 4px;border-radius:3px;font-weight:900;margin-left:4px;display:inline-block;font-family:sans-serif;">NEW</span>' : ''}
+              ${item.variant_name ? `<div style="font-size:12px;color:#000;text-transform:uppercase;margin-top:2px;font-weight:900;font-family:'Courier New', Courier, monospace;">${item.variant_name}</div>` : ''}
             </td>
-            <td style="padding:4px 0;text-align:center;font-weight:700;font-size:16px;">${item.quantity}</td>
+            <td style="padding:5px 0;text-align:center;font-weight:900;font-size:18px;font-family:'Courier New', Courier, monospace;">${item.quantity}</td>
           </tr>`;
         }).join('');
 
         const specialHtml = order.special_instructions ? `
-          <div style="margin-top:10px;padding:8px;border:2px dashed #999;border-radius:6px;">
-            <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#666;margin-bottom:4px;">Special Instructions:</div>
-            <div style="font-size:13px;font-weight:700;">${order.special_instructions}</div>
+          <div style="margin-top:12px;padding:8px;border:2px dashed #000;border-radius:6px;font-family:'Courier New', Courier, monospace;">
+            <div style="font-size:11px;font-weight:900;text-transform:uppercase;color:#000;margin-bottom:4px;">Special Instructions:</div>
+            <div style="font-size:15px;font-weight:900;">${order.special_instructions}</div>
           </div>
         ` : '';
 
@@ -116,23 +116,20 @@ const KOTAutoPrinter = () => {
   <title> </title>
   <style>
     @page { size: 80mm auto; margin: 0mm !important; }
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Courier New', Courier, monospace !important; font-weight: 900 !important; }
     html, body { width: 80mm; margin: 0; padding: 0; }
     body {
-      font-family: 'Courier New', Courier, monospace;
-      font-size: 13px;
-      font-weight: 900;
       color: #000;
       padding: 3mm;
     }
-    h2 { font-size: 16px; text-align: center; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; }
-    .divider { text-align: center; color: #000; margin: 6px 0; font-size: 12px; }
-    .table-num { font-size: 20px; font-weight: 900; }
-    .meta td { padding: 2px 0; font-size: 11px; }
+    h2 { font-size: 18px; text-align: center; text-transform: uppercase; letter-spacing: 1px; }
+    .divider { text-align: center; color: #000; margin: 6px 0; font-size: 14px; }
+    .table-num { font-size: 24px; margin-bottom: 2px; }
+    .meta td { padding: 2px 0; font-size: 13px; }
     .items { width: 100%; border-collapse: collapse; }
-    .items th { font-size: 12px; font-weight: 900; text-align: left; padding: 4px 0; border-bottom: 1px dashed #000; }
+    .items th { font-size: 13px; text-align: left; padding: 5px 0; border-bottom: 2px solid #000; }
     .items th:last-child { text-align: center; }
-    .items td { font-size: 13px; vertical-align: top; }
+    .items td { font-size: 15px; vertical-align: top; }
     @media print {
       @page { size: 80mm auto; margin: 0mm !important; }
       html, body { width: 80mm; margin: 0; padding: 0; }
@@ -141,7 +138,7 @@ const KOTAutoPrinter = () => {
   </style>
 </head>
 <body>
-  <h2>KITCHEN ORDER TICKET</h2>
+  <h2>KITCHEN ORDER</h2>
   <div class="divider">--------------------------------</div>
   <div class="table-num">TABLE: ${order.table_number}</div>
   <table class="meta" style="width:100%;">
