@@ -46,14 +46,73 @@ const Login = () => {
   const handleDownloadPrintSetup = () => {
     const currentUrl = window.location.origin;
     const batContent = `@echo off
+set "CHROME_PATH="
+
+:: Try HKLM registry for Chrome App Path
+for /f "tokens=2,*" %%A in ('reg query "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\App Paths\\chrome.exe" /ve 2^>nul') do (
+    set "CHROME_PATH=%%B"
+)
+:: Try HKCU registry for Chrome App Path
+if "%CHROME_PATH%"=="" (
+    for /f "tokens=2,*" %%A in ('reg query "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\chrome.exe" /ve 2^>nul') do (
+        set "CHROME_PATH=%%B"
+    )
+)
+
+:: Try common Chrome install folders
+if "%CHROME_PATH%"=="" (
+    if exist "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe" (
+        set "CHROME_PATH=C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+    ) else if exist "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe" (
+        set "CHROME_PATH=C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe"
+    ) else if exist "%LOCALAPPDATA%\\Google\\Chrome\\Application\\chrome.exe" (
+        set "CHROME_PATH=%LOCALAPPDATA%\\Google\\Chrome\\Application\\chrome.exe"
+    )
+)
+
+:: Clean quotes from Chrome path if present
+if not "%CHROME_PATH%"=="" (
+    set "CHROME_PATH=%CHROME_PATH:"=%"
+)
+
+set "TARGET_PATH=%CHROME_PATH%"
+
+:: Fallback to Microsoft Edge if Chrome not found
+if "%TARGET_PATH%"=="" (
+    set "EDGE_PATH="
+    for /f "tokens=2,*" %%A in ('reg query "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\App Paths\\msedge.exe" /ve 2^>nul') do (
+        set "EDGE_PATH=%%B"
+    )
+    if "%EDGE_PATH%"=="" (
+        if exist "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe" (
+            set "EDGE_PATH=C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"
+        ) else if exist "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe" (
+            set "EDGE_PATH=C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe"
+        )
+    )
+    if not "%EDGE_PATH%"=="" (
+        set "EDGE_PATH=%EDGE_PATH:"=%"
+        set "TARGET_PATH=%EDGE_PATH%"
+    )
+)
+
+:: Ultimate fallback if neither is found
+if "%TARGET_PATH%"=="" (
+    set "TARGET_PATH=C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+)
+
+:: Replace single backslashes with double backslashes for VBScript
+set "ESC_PATH=%TARGET_PATH:\\=\\\\%"
+set "ESC_PATH=%ESC_PATH:\=\\%"
+
 set SCRIPT="%TEMP%\\CreateShortcut.vbs"
 echo Set oWS = WScript.CreateObject("WScript.Shell") > %SCRIPT%
 echo sLinkFile = oWS.SpecialFolders("Desktop") ^& "\\ScanKaro Eats POS.lnk" >> %SCRIPT%
 echo Set oLink = oWS.CreateShortcut(sLinkFile) >> %SCRIPT%
-echo oLink.TargetPath = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe" >> %SCRIPT%
+echo oLink.TargetPath = "%ESC_PATH%" >> %SCRIPT%
 echo oLink.Arguments = "--kiosk-printing --app=${currentUrl} --user-data-dir=" ^& Chr(34) ^& "%LOCALAPPDATA%\\ScanKaroPOS" ^& Chr(34) >> %SCRIPT%
 echo oLink.Description = "ScanKaro Eats Auto-Print POS" >> %SCRIPT%
-echo oLink.IconLocation = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe, 0" >> %SCRIPT%
+echo oLink.IconLocation = "%ESC_PATH%, 0" >> %SCRIPT%
 echo oLink.Save >> %SCRIPT%
 echo MsgBox "Desktop shortcut 'ScanKaro Eats POS' has been created successfully! You can now use it from your desktop for silent KOT printing.", 64, "Install Success" >> %SCRIPT%
 cscript //nologo %SCRIPT%
