@@ -56,9 +56,9 @@ const Orders = () => {
       const isExtra = item.status === 'pending' && order.items.some(i => i.status === 'accepted');
       return `
       <tr>
-        <td style="padding:5px 0;font-weight:900;font-size:15px;text-transform:uppercase;font-family:'Courier New', Courier, monospace;">
-          ${item.name}${isExtra ? ' <span style="font-size:11px;background:#000000;color:#ffffff;padding:1px 4px;border-radius:3px;font-weight:900;margin-left:4px;display:inline-block;font-family:sans-serif;">NEW</span>' : ''}
-          ${item.variant_name ? `<div style="font-size:12px;color:#000;text-transform:uppercase;margin-top:2px;font-weight:900;font-family:'Courier New', Courier, monospace;">${item.variant_name}</div>` : ''}
+        <td style="padding:5px 0;font-weight:900;font-size:18px;text-transform:uppercase;font-family:'Courier New', Courier, monospace;">
+          ${item.name}${isExtra ? ` <span style="font-size:16px;color:#000000;font-weight:900;margin-left:6px;display:inline-block;font-family:'Courier New', Courier, monospace !important;">[NEW]</span>` : ''}
+          ${item.variant_name ? `<div style="font-size:14px;color:#000;text-transform:uppercase;margin-top:2px;font-weight:900;font-family:'Courier New', Courier, monospace;">${item.variant_name}</div>` : ''}
         </td>
         <td style="padding:5px 0;text-align:center;font-weight:900;font-size:18px;font-family:'Courier New', Courier, monospace;">${item.quantity}</td>
       </tr>`;
@@ -77,7 +77,7 @@ const Orders = () => {
   <title> </title>
   <style>
     @page { size: 80mm auto; margin: 0mm !important; padding: 0; }
-    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Courier New', Courier, monospace !important; font-weight: 900 !important; }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Courier New', Courier, monospace !important; font-weight: 900 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     html, body { width: 80mm; margin: 0; padding: 0; }
     body {
       color: #000;
@@ -90,7 +90,7 @@ const Orders = () => {
     .items { width: 100%; border-collapse: collapse; }
     .items th { font-size: 13px; text-align: left; padding: 5px 0; border-bottom: 2px solid #000; }
     .items th:last-child { text-align: center; }
-    .items td { font-size: 15px; vertical-align: top; }
+    .items td { font-size: 18px; vertical-align: top; }
     @media print {
       @page { size: 80mm auto; margin: 0mm !important; }
       html, body { width: 80mm; margin: 0; padding: 0; }
@@ -413,30 +413,30 @@ const Orders = () => {
         >
           <div className="space-y-6 text-slate-200">
             {/* KOT layout container */}
-            <div id="printable-kot" className="bg-white text-dark-950 p-6 rounded-2xl border border-stone-200 font-mono text-sm max-w-sm mx-auto shadow-sm">
+            <div id="printable-kot" className="bg-white text-dark-950 p-6 rounded-2xl border border-stone-300 font-mono max-w-sm mx-auto shadow-sm" style={{ fontFamily: "'Courier New', Courier, monospace", fontWeight: 900 }}>
               <div className="text-center space-y-1">
-                <h3 className="text-xl font-black uppercase tracking-tight text-dark-950">KITCHEN ORDER TICKET</h3>
-                <p className="text-stone-400">--------------------------------</p>
+                <h3 className="text-lg font-black uppercase tracking-tight text-dark-950">KITCHEN ORDER</h3>
+                <p className="text-stone-900 font-black">--------------------------------</p>
               </div>
 
-              <div className="space-y-1 text-sm font-bold text-dark-950 mt-3">
-                <div className="flex justify-between text-xl">
+              <div className="space-y-1 text-xs font-black text-stone-900 mt-3">
+                <div className="flex justify-between text-xl font-black">
                   <span>TABLE: {kotOrder.table_number}</span>
                 </div>
-                <div className="flex justify-between text-xs font-normal text-stone-700 mt-1">
+                <div className="flex justify-between text-xs font-black text-stone-900 mt-1">
                   <span>ORDER: #{kotOrder.id.substring(0, 8).toUpperCase()}</span>
                   <span>{new Date(kotOrder.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                 </div>
-                <p className="text-stone-400 font-normal mt-2">--------------------------------</p>
+                <p className="text-stone-900 font-black mt-2">--------------------------------</p>
               </div>
 
               {/* Items Table */}
-              <div className="space-y-2 mt-3 text-sm">
+              <div className="space-y-2 mt-3 text-xs font-black">
                 <div className="flex justify-between font-black text-dark-950">
-                  <span className="w-3/4">ITEM</span>
-                  <span className="w-1/4 text-center">QTY</span>
+                  <span className="w-3/4 font-black">ITEM</span>
+                  <span className="w-1/4 text-center font-black">QTY</span>
                 </div>
-                <p className="text-stone-400">--------------------------------</p>
+                <p className="text-stone-900 font-black">--------------------------------</p>
                 {kotOrder.items?.filter(item => {
                   const isAddOn = kotOrder.items.some(i => i.status === 'accepted') && kotOrder.items.some(i => i.status === 'pending');
                   if (isAddOn) {
@@ -446,25 +446,25 @@ const Orders = () => {
                 }).map((item) => {
                   const isExtra = item.status === 'pending' && kotOrder.items.some(i => i.status === 'accepted');
                   return (
-                    <div key={item.id} className={`flex justify-between font-bold ${isExtra ? 'text-sky-700 bg-sky-50 p-1 rounded -mx-1' : 'text-dark-950 py-1'}`}>
-                      <span className="w-3/4 pr-2 flex flex-col justify-center">
-                        <span className="flex items-center gap-1">
+                    <div key={item.id} className="flex justify-between font-black text-stone-900 py-1 items-start">
+                      <span className="w-3/4 pr-2 flex flex-col justify-center font-black">
+                        <span className="flex items-center gap-1 font-black text-[18px] text-stone-900 uppercase">
                           {item.name} 
-                          {isExtra && <span className="text-[10px] bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-full whitespace-nowrap">NEW</span>}
+                          {isExtra && <span className="text-[16px] text-stone-900 font-black ml-1.5">[NEW]</span>}
                         </span>
-                        {item.variant_name && <span className="text-[10px] text-stone-500 uppercase mt-0.5">{item.variant_name}</span>}
+                        {item.variant_name && <span className="text-[14px] text-stone-900 uppercase mt-0.5 font-black">{item.variant_name}</span>}
                       </span>
-                      <span className="w-1/4 text-center text-lg">{item.quantity}</span>
+                      <span className="w-1/4 text-center text-lg font-black">{item.quantity}</span>
                     </div>
                   );
                 })}
-                <p className="text-stone-400">--------------------------------</p>
+                <p className="text-stone-900 font-black">--------------------------------</p>
               </div>
 
               {kotOrder.special_instructions && (
-                <div className="mt-4 p-3 border-2 border-dashed border-stone-300 rounded-lg">
-                  <p className="text-xs font-bold uppercase text-stone-500 mb-1">Special Instructions:</p>
-                  <p className="text-sm font-bold text-dark-950">{kotOrder.special_instructions}</p>
+                <div className="mt-4 p-3 border-2 border-dashed border-stone-950 rounded-lg font-black">
+                  <p className="text-xs font-black uppercase text-stone-900 mb-1">Special Instructions:</p>
+                  <p className="text-[15px] font-black text-dark-950">{kotOrder.special_instructions}</p>
                 </div>
               )}
             </div>

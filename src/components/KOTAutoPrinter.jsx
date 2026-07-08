@@ -94,9 +94,9 @@ const KOTAutoPrinter = () => {
           const isExtra = hasPrintedItems;
           return `
           <tr>
-            <td style="padding:5px 0;font-weight:900;font-size:15px;text-transform:uppercase;font-family:'Courier New', Courier, monospace;">
-              ${item.name}${isExtra ? ' <span style="font-size:11px;background:#000000;color:#ffffff;padding:1px 4px;border-radius:3px;font-weight:900;margin-left:4px;display:inline-block;font-family:sans-serif;">NEW</span>' : ''}
-              ${item.variant_name ? `<div style="font-size:12px;color:#000;text-transform:uppercase;margin-top:2px;font-weight:900;font-family:'Courier New', Courier, monospace;">${item.variant_name}</div>` : ''}
+            <td style="padding:5px 0;font-weight:900;font-size:18px;text-transform:uppercase;font-family:'Courier New', Courier, monospace;">
+              ${item.name}${isExtra ? ` <span style="font-size:16px;color:#000000;font-weight:900;margin-left:6px;display:inline-block;font-family:'Courier New', Courier, monospace !important;">[NEW]</span>` : ''}
+              ${item.variant_name ? `<div style="font-size:14px;color:#000;text-transform:uppercase;margin-top:2px;font-weight:900;font-family:'Courier New', Courier, monospace;">${item.variant_name}</div>` : ''}
             </td>
             <td style="padding:5px 0;text-align:center;font-weight:900;font-size:18px;font-family:'Courier New', Courier, monospace;">${item.quantity}</td>
           </tr>`;
@@ -116,7 +116,7 @@ const KOTAutoPrinter = () => {
   <title> </title>
   <style>
     @page { size: 80mm auto; margin: 0mm !important; }
-    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Courier New', Courier, monospace !important; font-weight: 900 !important; }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Courier New', Courier, monospace !important; font-weight: 900 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     html, body { width: 80mm; margin: 0; padding: 0; }
     body {
       color: #000;
@@ -129,7 +129,7 @@ const KOTAutoPrinter = () => {
     .items { width: 100%; border-collapse: collapse; }
     .items th { font-size: 13px; text-align: left; padding: 5px 0; border-bottom: 2px solid #000; }
     .items th:last-child { text-align: center; }
-    .items td { font-size: 15px; vertical-align: top; }
+    .items td { font-size: 18px; vertical-align: top; }
     @media print {
       @page { size: 80mm auto; margin: 0mm !important; }
       html, body { width: 80mm; margin: 0; padding: 0; }
