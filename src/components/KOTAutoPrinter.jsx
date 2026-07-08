@@ -20,11 +20,19 @@ const KOTAutoPrinter = () => {
   });
 
   useEffect(() => {
+    if (loadingOrders || orders.length === 0) return;
+
+    // Auto-promote any pending orders to accepted first (always auto-accept now that confirm mode is removed)
+    for (const order of orders) {
+      if (order.status === 'pending') {
+        updateOrderStatus(order.id, 'accepted');
+        return; // Exit and wait for the status update to reflect before printing
+      }
+    }
+
     // Read directly to get the latest setting
     const autoPrintEnabled = localStorage.getItem('auto_print_kot') === 'true';
-    if (!autoPrintEnabled || loadingOrders || orders.length === 0 || isPrinting) return;
-
-    const autoAccept = settings?.auto_accept_orders === true;
+    if (!autoPrintEnabled || isPrinting) return;
 
     // Read fresh printed items directly from localStorage to prevent multi-tab print race conditions
     let freshPrintedIds = {};
@@ -35,27 +43,11 @@ const KOTAutoPrinter = () => {
       freshPrintedIds = {};
     }
 
-    // When auto_accept is ON: auto-promote any pending orders to accepted first
-    if (autoAccept) {
-      for (const order of orders) {
-        if (order.status === 'pending') {
-          updateOrderStatus(order.id, 'accepted');
-          return; // Exit and wait for the status update to reflect before printing
-        }
-      }
-    }
-
     // Scan for unprinted items — ONLY in accepted orders
     for (const order of orders) {
       if (order.status !== 'accepted') continue;
 
-      // When confirm is ON (autoAccept=false), also check item-level status
-      // New add-on items arrive with status='pending' and must be accepted before printing
-      const unprintedItems = order.items?.filter(item => {
-        if (freshPrintedIds[item.id]) return false; // Already printed
-        if (!autoAccept && item.status === 'pending') return false; // Item not yet accepted
-        return true;
-      }) || [];
+      const unprintedItems = order.items?.filter(item => !freshPrintedIds[item.id]) || [];
 
       if (unprintedItems.length > 0) {
         // Immediately mark them as printed in localStorage BEFORE triggering print
@@ -72,7 +64,7 @@ const KOTAutoPrinter = () => {
         break;
       }
     }
-  }, [orders, loadingOrders, isPrinting, settings]);
+  }, [orders, loadingOrders, isPrinting]);
 
   // When currentPrint is set, print using a pop-up window
   useEffect(() => {

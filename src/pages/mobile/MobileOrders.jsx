@@ -20,8 +20,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 const MobileOrders = () => {
   const { orders, loadingOrders, updateOrderStatus } = useOrders();
   const { restaurant, logout, settings } = useAuth();
-  const requireConfirmation = !settings?.auto_accept_orders;
-  const [activeTab, setActiveTab] = useState(requireConfirmation ? 'pending' : 'accepted'); // pending, accepted, history
+  const requireConfirmation = false;
+  const [activeTab, setActiveTab] = useState('accepted'); // pending, accepted, history
   const [actioningOrderId, setActioningOrderId] = useState(null);
 
   // Group and sort orders
