@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { useOrders } from '../context/OrderContext';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 
 const KOTAutoPrinter = () => {
   const { orders, loadingOrders, updateOrderStatus } = useOrders();
   const { settings } = useAuth();
+  const { showToast } = useToast();
   
   const [currentPrint, setCurrentPrint] = useState(null);
   const [isPrinting, setIsPrinting] = useState(false);
@@ -171,10 +173,40 @@ const KOTAutoPrinter = () => {
 
         // Print directly using a small popup window which is extremely reliable and styled perfectly
         console.log('Triggering KOT print via popup window.');
-        const printWindow = window.open('', '_blank', 'width=350,height=600');
+        let printWindow = null;
+        try {
+          printWindow = window.open('', '_blank', 'width=350,height=600');
+        } catch (e) {
+          console.error('Error opening print window:', e);
+        }
+
         if (printWindow) {
           printWindow.document.write(html);
           printWindow.document.close();
+        } else {
+          console.error('Popup blocked by browser!');
+
+          // 1. Revert printed items in localStorage so they don't get marked as printed
+          let freshPrintedIds = {};
+          try {
+            const saved = localStorage.getItem('printed_item_ids');
+            freshPrintedIds = saved ? JSON.parse(saved) : {};
+          } catch (e) {}
+
+          const updated = { ...freshPrintedIds };
+          items.forEach(item => {
+            delete updated[item.id];
+          });
+          localStorage.setItem('printed_item_ids', JSON.stringify(updated));
+          setPrintedItemIds(updated);
+
+          // 2. Disable Auto-Print setting to prevent infinite alert loops
+          localStorage.setItem('auto_print_kot', 'false');
+
+          // 3. Inform the user using alert and toast
+          alert("⚠️ POPUP BLOCKED!\n\nYour browser blocked the auto KOT print popup.\n\nPlease check your browser's address bar (look for a pop-up blocker icon on the right side) and select 'Always allow pop-ups for this website', then turn Auto-Print KOT back on.");
+          
+          showToast('Auto-print blocked! Please allow pop-ups.', 'error');
         }
 
       } catch (e) {
