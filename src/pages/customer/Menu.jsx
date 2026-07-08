@@ -9,7 +9,6 @@ import Modal from '../../components/Modal';
 import { 
   Phone, 
   MapPin, 
-  ShoppingBag, 
   Plus, 
   Minus, 
   X, 
@@ -20,9 +19,16 @@ import {
   MessageSquare,
   CheckCircle2,
   Clock,
-  Heart,
   Utensils
 } from 'lucide-react';
+
+const loadingPhrases = [
+  "Setting up tables...",
+  "Heating up the ovens...",
+  "Slicing fresh veggies...",
+  "Washing the glasses...",
+  "Preparing the menu..."
+];
 
 // Helper to map category names to hand-drawn sketch vector watermarks
 const getCategoryTheme = (categoryName = '') => {
@@ -187,7 +193,7 @@ const getCategoryTheme = (categoryName = '') => {
 
 const Menu = () => {
   const { slug } = useParams();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const { 
     cartItems, 
     addToCart, 
@@ -232,14 +238,6 @@ const Menu = () => {
   const [showSplash, setShowSplash] = useState(true);
   const [loadingTextIndex, setLoadingTextIndex] = useState(0);
 
-  const loadingPhrases = [
-    "Setting up tables...",
-    "Heating up the ovens...",
-    "Slicing fresh veggies...",
-    "Washing the glasses...",
-    "Preparing the menu..."
-  ];
-
   // Rotate loading phrases
   useEffect(() => {
     if (!loading) {
@@ -254,8 +252,6 @@ const Menu = () => {
     return () => clearInterval(interval);
   }, [loading]);
 
-  // Scroll ref references for smooth scroll tabs
-  const categoryRefs = useRef({});
   const tabContainerRef = useRef(null);
 
   // Secure Table Validation — validates UUID from QR code against database
@@ -300,7 +296,7 @@ const Menu = () => {
           setTableNumber(tableRow.table_number);
           setTableValidated(true);
           localStorage.setItem(cacheKey, tableRow.table_number);
-        } catch (err) {
+        } catch (_err) {
           if (!cachedTableNum) {
             setTableValidationError('Could not verify table. Please scan the QR code again.');
             setTableValidated(false);
@@ -794,6 +790,13 @@ const Menu = () => {
 
   return (
     <div className="min-h-screen bg-[#FFFDF9] text-stone-900 pb-32 relative overflow-x-hidden">
+      {/* Table Validation Error Banner */}
+      {tableValidationError && (
+        <div className="sticky top-0 z-50 bg-gradient-to-r from-red-600 to-amber-600 text-white text-xs font-bold px-4 py-3 shadow-md flex items-center justify-center gap-2 text-center animate-pulse">
+          <span>{tableValidationError}</span>
+        </div>
+      )}
+
       {/* Culinary Textured Background Layer */}
       <div className="absolute inset-0 bg-[radial-gradient(#EAE5DA_1.2px,transparent_1.2px)] [background-size:24px_24px] opacity-45 pointer-events-none -z-10" />
       

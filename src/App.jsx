@@ -16,25 +16,25 @@ import KOTAutoPrinter from './components/KOTAutoPrinter';
 
 // Mobile Order App Components
 import MobileProtectedRoute from './components/MobileProtectedRoute';
-import MobileLogin from './pages/mobile/MobileLogin';
-import MobileOrders from './pages/mobile/MobileOrders';
+const MobileLogin = lazy(() => import('./pages/mobile/MobileLogin'));
+const MobileOrders = lazy(() => import('./pages/mobile/MobileOrders'));
 
 // Customer Pages
-import Menu from './pages/customer/Menu';
+const Menu = lazy(() => import('./pages/customer/Menu'));
 
 // Auth Pages
-import Login from './pages/auth/Login';
-import Register from './pages/auth/Register';
+const Login = lazy(() => import('./pages/auth/Login'));
+const Register = lazy(() => import('./pages/auth/Register'));
 
 // Admin Dashboard Pages
-import Dashboard from './pages/admin/Dashboard';
-import Orders from './pages/admin/Orders';
-import MenuManagement from './pages/admin/MenuManagement';
-import Categories from './pages/admin/Categories';
-import QRGenerator from './pages/admin/QRGenerator';
-import LoyaltyOffers from './pages/admin/LoyaltyOffers';
-import Profile from './pages/admin/Profile';
-import Settings from './pages/admin/Settings';
+const Dashboard = lazy(() => import('./pages/admin/Dashboard'));
+const Orders = lazy(() => import('./pages/admin/Orders'));
+const MenuManagement = lazy(() => import('./pages/admin/MenuManagement'));
+const Categories = lazy(() => import('./pages/admin/Categories'));
+const QRGenerator = lazy(() => import('./pages/admin/QRGenerator'));
+const LoyaltyOffers = lazy(() => import('./pages/admin/LoyaltyOffers'));
+const Profile = lazy(() => import('./pages/admin/Profile'));
+const Settings = lazy(() => import('./pages/admin/Settings'));
 
 const SplashScreen = () => {
   return (

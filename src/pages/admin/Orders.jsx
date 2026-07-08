@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useOrders } from '../../context/OrderContext';
 import { useAuth } from '../../context/AuthContext';
 import { PageLoader } from '../../components/LoadingSpinner';
@@ -11,19 +11,15 @@ import {
   Check, 
   X, 
   Flame,
-  ChevronRight,
-  TrendingUp,
   Printer
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const Orders = () => {
   const { orders, loadingOrders, updateOrderStatus } = useOrders();
-  const { settings, restaurant, updateSettings } = useAuth();
+  const { settings } = useAuth();
   const [activeTab, setActiveTab] = useState('pending');
-  const [printOrder, setPrintOrder] = useState(null);
   const [kotOrder, setKotOrder] = useState(null);
-  const [applyGST, setApplyGST] = useState(true);
   const [autoPrint, setAutoPrint] = useState(() => localStorage.getItem('auto_print_kot') === 'true');
 
   const toggleAutoPrint = () => {
@@ -43,108 +39,6 @@ const Orders = () => {
     if (!printWindow) return;
     printWindow.document.write(htmlContent);
     printWindow.document.close();
-  };
-
-  const buildReceiptHtml = (order, withGST) => {
-    const taxRate = settings?.tax_rate || 5;
-    const subtotal = order.items?.reduce((sum, item) => sum + (item.price * item.quantity), 0) || 0;
-    const tax = withGST ? subtotal * taxRate / 100 : 0;
-    const grandTotal = subtotal + tax;
-    const orderId = order.id.substring(0, 8).toUpperCase();
-    const dateStr = new Date(order.created_at).toLocaleDateString();
-    const timeStr = new Date(order.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    const currency = settings?.currency === 'USD' ? '$' : '₹';
-
-    const itemsHtml = order.items?.map(item => `
-      <tr>
-        <td style="padding:4px 0;vertical-align:top;font-weight:900;">
-          ${item.name}
-          ${item.variant_name ? `<div style="font-size:10px;color:#000;text-transform:uppercase;margin-top:2px;font-weight:900;">${item.variant_name}</div>` : ''}
-        </td>
-        <td style="padding:4px 0;text-align:center;font-weight:900;font-size:13px;">x${item.quantity}</td>
-        <td style="padding:4px 0;text-align:right;font-weight:900;font-size:13px;">${currency}${(item.price * item.quantity).toFixed(2)}</td>
-      </tr>
-    `).join('') || '';
-
-    return `<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <title> </title>
-  <style>
-    @page { size: 80mm auto; margin: 0mm !important; padding: 0; }
-    * { margin: 0; padding: 0; box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important; font-weight: 900 !important; }
-    html, body { width: 80mm; margin: 0; padding: 0; }
-    body {
-      color: #000;
-      padding: 4mm;
-      -webkit-print-color-adjust: exact;
-    }
-    h2 { font-size: 18px; text-align: center; text-transform: uppercase; margin-bottom: 4px; }
-    .divider { border-top: 2px dashed #000; margin: 8px 0; height: 0; }
-    .meta td { padding: 2px 0; font-size: 13px; }
-    .items { width: 100%; border-collapse: collapse; margin-top: 4px; }
-    .items th { font-size: 13px; padding: 5px 0; border-bottom: 2px solid #000; }
-    .items td { font-size: 13px; vertical-align: top; padding: 5px 0; }
-    .totals td { padding: 3px 0; font-size: 13px; }
-    .grand td { font-size: 16px; padding: 6px 0; border-top: 2px solid #000; border-bottom: 2px solid #000; }
-    .footer { text-align: center; font-size: 11px; margin-top: 15px; color: #000; line-height: 1.4; }
-    @media print {
-      @page { size: 80mm auto; margin: 0mm !important; }
-      html, body { width: 80mm; margin: 0; padding: 0; }
-      body { padding: 3mm; }
-    }
-  </style>
-</head>
-<body>
-  <h2>${restaurant?.name || 'RESTAURANT'}</h2>
-  ${restaurant?.address ? `<div style="text-align:center;font-size:11px;color:#000;font-weight:900;margin-top:2px;">${restaurant.address}</div>` : ''}
-  ${restaurant?.phone ? `<div style="text-align:center;font-size:11px;color:#000;font-weight:900;margin-top:2px;">Ph: ${restaurant.phone}</div>` : ''}
-  ${restaurant?.gst_number ? `<div style="text-align:center;font-size:11px;color:#000;font-weight:900;margin-top:2px;">GSTIN: ${restaurant.gst_number}</div>` : ''}
-  <div class="divider"></div>
-  
-  <table class="meta" style="width:100%;">
-    <tr><td>ORDER: #${orderId}</td><td style="text-align:right;">TABLE: ${order.table_number}</td></tr>
-    <tr><td>DATE: ${dateStr}</td><td style="text-align:right;">TIME: ${timeStr}</td></tr>
-    ${order.customer_name ? `<tr><td colspan="2">CUSTOMER: ${order.customer_name}</td></tr>` : ''}
-  </table>
-  <div class="divider"></div>
-
-  <table class="items">
-    <thead>
-      <tr>
-        <th style="text-align:left;width:50%;">ITEM</th>
-        <th style="text-align:center;width:16%;">QTY</th>
-        <th style="text-align:right;width:34%;">AMOUNT</th>
-      </tr>
-    </thead>
-    <tbody>${itemsHtml}</tbody>
-  </table>
-  <div class="divider"></div>
-
-  <table class="totals" style="width:100%;">
-    <tr><td>Subtotal</td><td style="text-align:right;">${currency}${subtotal.toFixed(2)}</td></tr>
-    ${withGST ? `<tr><td>GST (${taxRate}%)</td><td style="text-align:right;">${currency}${tax.toFixed(2)}</td></tr>` : ''}
-  </table>
-  <div class="divider"></div>
-  <table class="grand" style="width:100%;">
-    <tr><td>GRAND TOTAL</td><td style="text-align:right;">${currency}${grandTotal.toFixed(2)}</td></tr>
-  </table>
-  <div class="divider"></div>
-
-  <div class="footer">
-    <div style="font-weight:900;">THANK YOU FOR VISITING!</div>
-    <div style="font-weight:900; margin-top:2px;">COME BACK SOON</div>
-  </div>
-
-  <script>
-    window.onload = function() {
-      setTimeout(function() { window.print(); }, 100);
-      window.onafterprint = function() { window.close(); };
-    };
-  </script>
-</body>
-</html>`;
   };
 
   const buildKOTHtml = (order) => {
@@ -237,11 +131,7 @@ const Orders = () => {
 </html>`;
   };
 
-  const handleOpenPrint = (order) => {
-    setPrintOrder(order);
-    setApplyGST(true);
-    // Don't auto-print — user will click "Print Invoice" button after optionally toggling GST
-  };
+
 
   const handleOpenKOT = async (order) => {
     setKotOrder(order);
@@ -472,13 +362,6 @@ const Orders = () => {
                     >
                       <Flame className="w-4.5 h-4.5" />
                     </button>
-                    <button
-                      onClick={() => handleOpenPrint(order)}
-                      className="btn-outline-print p-2.5 rounded-xl border border-[#DA291C] bg-white text-[#FFC72C] hover:bg-[#FFF9E0] transition-colors shrink-0"
-                      title="Print Bill / Invoice"
-                    >
-                      <Printer className="w-4.5 h-4.5" />
-                    </button>
 
                     {order.status === 'pending' && requireConfirmation && (
                       <>
@@ -519,131 +402,7 @@ const Orders = () => {
         </AnimatePresence>
       </div>
 
-      {/* Printable Receipt Modal */}
-      {printOrder && (
-        <Modal
-          isOpen={!!printOrder}
-          onClose={() => setPrintOrder(null)}
-          title="Print Bill / Invoice"
-          size="md"
-        >
-          <div className="space-y-6 text-slate-200">
-            {/* Tax toggling option (Hidden in print output) */}
-            <div className="no-print flex items-center justify-between p-4 bg-dark-950 border border-dark-800 rounded-2xl">
-              <div>
-                <p className="text-sm font-bold text-slate-200">Apply GST Tax to Bill?</p>
-                <p className="text-xs text-slate-500">{`Check to add GST (${settings?.tax_rate || 5}%) to the items subtotal.`}</p>
-              </div>
-              <label className="relative inline-flex items-center cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={applyGST}
-                  onChange={(e) => setApplyGST(e.target.checked)}
-                  className="sr-only peer"
-                />
-                <div className="w-11 h-6 bg-dark-850 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-slate-300 after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-500 peer-checked:after:bg-dark-950 peer-checked:after:border-brand-500"></div>
-              </label>
-            </div>
 
-            {/* Receipt layout container */}
-            <div id="printable-receipt" className="bg-white text-dark-950 p-6 rounded-2xl border border-stone-300 font-sans text-sm max-w-sm mx-auto shadow-sm" style={{ fontWeight: 900 }}>
-              <div className="text-center space-y-1">
-                <h3 className="text-lg font-black uppercase tracking-tight text-dark-950">{restaurant?.name || 'RESTAURANT'}</h3>
-                {restaurant?.address && <p className="text-[11px] text-stone-900 font-black">{restaurant.address}</p>}
-                {restaurant?.phone && <p className="text-[11px] text-stone-900 font-black">Ph: {restaurant.phone}</p>}
-                {restaurant?.gst_number && <p className="text-[11px] text-stone-900 font-black">GSTIN: {restaurant.gst_number}</p>}
-                <div className="border-t-2 border-dashed border-dark-950 my-3"></div>
-              </div>
-
-              <div className="space-y-1 text-xs text-stone-900 mt-3 font-black">
-                <div className="flex justify-between">
-                  <span>ORDER: #{printOrder.id.substring(0, 8).toUpperCase()}</span>
-                  <span>TABLE: {printOrder.table_number}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>DATE: {new Date(printOrder.created_at).toLocaleDateString()}</span>
-                  <span>TIME: {new Date(printOrder.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                </div>
-                {printOrder.customer_name && <div>CUSTOMER: {printOrder.customer_name}</div>}
-                <div className="border-t-2 border-dashed border-dark-950 my-3"></div>
-              </div>
-
-              {/* Items Table */}
-              <div className="space-y-2 mt-3 text-xs font-black">
-                <div className="flex justify-between font-black text-dark-950">
-                  <span className="w-1/2">ITEM</span>
-                  <span className="w-1/6 text-center">QTY</span>
-                  <span className="w-1/3 text-right">AMOUNT</span>
-                </div>
-                <div className="border-t-2 border-dark-950 my-2"></div>
-                {printOrder.items?.map((item) => (
-                  <div key={item.id} className="flex justify-between text-sm py-1 border-b border-gray-200 last:border-0 items-start font-black text-stone-900">
-                    <span className="w-1/2 flex-1 font-black">
-                      {item.name}
-                      {item.variant_name && <span className="block text-[10px] text-stone-750 font-black uppercase mt-0.5">{item.variant_name}</span>}
-                    </span>
-                    <span className="w-1/4 text-center font-black">x{item.quantity}</span>
-                    <span className="w-1/3 text-right font-black">₹{(item.price * item.quantity).toFixed(2)}</span>
-                  </div>
-                ))}
-                <div className="border-t-2 border-dark-950 my-2"></div>
-              </div>
-
-              {/* Bill Totals */}
-              <div className="space-y-1.5 text-xs text-stone-900 mt-4 font-black">
-                <div className="flex justify-between font-black">
-                  <span>Subtotal</span>
-                  <span>₹{parseFloat(printOrder.items?.reduce((sum, item) => sum + (item.price * item.quantity), 0) || 0).toFixed(2)}</span>
-                </div>
-                
-                {applyGST && (
-                  <div className="flex justify-between text-[11px] font-black">
-                    <span>{`GST (${settings?.tax_rate || 5}%)`}</span>
-                    <span>₹{parseFloat(printOrder.items?.reduce((sum, item) => sum + (item.price * item.quantity), 0) * (settings?.tax_rate || 5) / 100).toFixed(2)}</span>
-                  </div>
-                )}
-
-                <div className="border-t-2 border-dashed border-dark-950 my-3"></div>
-                <div className="flex justify-between text-sm font-black text-dark-950">
-                  <span>GRAND TOTAL</span>
-                  <span>
-                    ₹{parseFloat(
-                      printOrder.items?.reduce((sum, item) => sum + (item.price * item.quantity), 0) * 
-                      (1 + (applyGST ? (settings?.tax_rate || 5) / 100 : 0))
-                    ).toFixed(2)}
-                  </span>
-                </div>
-                <div className="border-t-2 border-dashed border-dark-950 my-3"></div>
-              </div>
-
-              <div className="text-center text-[10px] text-stone-900 mt-6 space-y-1 font-black">
-                <p className="font-black">THANK YOU FOR VISITING!</p>
-                <p className="font-black">COME BACK SOON</p>
-              </div>
-            </div>
-
-            {/* Print Action Buttons (Hidden in print output) */}
-            <div className="no-print flex gap-3">
-              <button
-                onClick={() => setPrintOrder(null)}
-                className="flex-1 py-3 rounded-xl bg-dark-900 hover:bg-dark-850 text-slate-400 hover:text-slate-200 border border-dark-800 text-sm font-semibold transition-colors"
-              >
-                Close
-              </button>
-              <button
-                onClick={() => {
-                  const billHtml = buildReceiptHtml(printOrder, applyGST);
-                  openPrintPopup(billHtml);
-                }}
-                className="flex-1 py-3 rounded-xl bg-brand-500 hover:bg-brand-400 text-dark-950 text-sm font-bold flex items-center justify-center gap-1.5 shadow-lg shadow-brand-500/10 transition-transform active:scale-95"
-              >
-                <Printer className="w-4 h-4" />
-                <span>Print Invoice</span>
-              </button>
-            </div>
-          </div>
-        </Modal>
-      )}
 
       {/* Printable KOT Modal */}
       {kotOrder && (

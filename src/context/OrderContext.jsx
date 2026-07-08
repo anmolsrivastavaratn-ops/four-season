@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
-import { supabase, isMock } from '../lib/supabaseClient';
+import { supabase } from '../lib/supabaseClient';
 import { useAuth } from './AuthContext';
 import { useToast } from './ToastContext';
 
@@ -254,7 +254,7 @@ export const OrderProvider = ({ children }) => {
     return () => {
       orderChannel.unsubscribe();
     };
-  }, [restaurant, showToast]);
+  }, [restaurant, showToast, fetchOrders]);
 
   const updateOrderStatus = useCallback(async (orderId, status) => {
     try {

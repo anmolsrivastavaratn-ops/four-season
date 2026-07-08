@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../../lib/supabaseClient';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -8,7 +8,7 @@ import { Plus, Trash, Search, Gift, Users, Award, Sparkles } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion';
 
 const LoyaltyOffers = () => {
-  const { restaurant, settings } = useAuth();
+  const { restaurant } = useAuth();
   const { showToast } = useToast();
 
   // View States
@@ -28,7 +28,7 @@ const LoyaltyOffers = () => {
   const [visitsRequired, setVisitsRequired] = useState('0');
   const [submitting, setSubmitting] = useState(false);
 
-  const fetchLoyaltyData = async (isBackground = false) => {
+  const fetchLoyaltyData = useCallback(async (isBackground = false) => {
     if (!restaurant) {
       setLoading(false);
       return;
@@ -80,7 +80,7 @@ const LoyaltyOffers = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [restaurant]);
 
   useEffect(() => {
     if (restaurant) {
@@ -99,7 +99,7 @@ const LoyaltyOffers = () => {
       }
       fetchLoyaltyData(false);
     }
-  }, [restaurant]);
+  }, [restaurant, fetchLoyaltyData]);
 
   const handleCreateOffer = async (e) => {
     e.preventDefault();
@@ -162,6 +162,7 @@ const LoyaltyOffers = () => {
       setOffers(prev => prev.map(o => o.id === offer.id ? { ...o, is_active: nextVal } : o));
       showToast(`Offer is now ${nextVal ? 'Active' : 'Draft'}`, 'info');
     } catch (err) {
+      console.error('Failed to update offer status:', err);
       showToast('Failed to update offer status', 'error');
     }
   };

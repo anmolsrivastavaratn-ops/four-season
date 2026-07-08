@@ -1,118 +1,21 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { useOrders } from '../../context/OrderContext';
 import { useAuth } from '../../context/AuthContext';
-import { useToast } from '../../context/ToastContext';
-import { supabase } from '../../lib/supabaseClient';
 import StatCard from '../../components/StatCard';
 import { CardSkeleton } from '../../components/LoadingSpinner';
 import { 
   DollarSign, 
   ShoppingBag, 
   Users, 
-  TrendingUp,
   Clock,
   ArrowRight,
-  Utensils,
-  Download
+  Utensils
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import * as XLSX from 'xlsx';
 
 const Dashboard = () => {
-  const { orders, loadingOrders, refreshOrders } = useOrders();
+  const { orders, loadingOrders } = useOrders();
   const { settings, restaurant } = useAuth();
-  const { showToast } = useToast();
-  const [purging, setPurging] = useState(false);
-
-  const handleDownloadAndPurge = async () => {
-    if (!window.confirm("WARNING: This will download an Excel report of all historical sales, and then delete all orders older than 60 days from the database to free up storage space. Do you want to proceed?")) {
-      return;
-    }
-
-    setPurging(true);
-    try {
-      // 1. Fetch all orders
-      const { data: allOrders, error: fetchErr } = await supabase
-        .from('orders')
-        .select(`
-          id, 
-          table_number, 
-          customer_name, 
-          customer_phone, 
-          status, 
-          total_amount, 
-          special_instructions, 
-          created_at
-        `)
-        .eq('restaurant_id', restaurant.id)
-        .order('created_at', { ascending: false });
-
-      if (fetchErr) throw fetchErr;
-
-      if (!allOrders || allOrders.length === 0) {
-        showToast("No sales records found to export.", "info");
-        setPurging(false);
-        return;
-      }
-
-      // 2. Generate Excel Content
-      const excelData = allOrders.map(o => ({
-        "Order ID": o.id,
-        "Table": o.table_number,
-        "Customer Name": o.customer_name || '',
-        "Phone": o.customer_phone || '',
-        "Status": o.status,
-        "Amount": o.total_amount,
-        "Special Instructions": o.special_instructions || '',
-        "Date": new Date(o.created_at).toLocaleString()
-      }));
-
-      const worksheet = XLSX.utils.json_to_sheet(excelData);
-      
-      // Set column widths
-      worksheet['!cols'] = [
-        { wch: 40 }, // Order ID
-        { wch: 10 }, // Table
-        { wch: 20 }, // Customer Name
-        { wch: 15 }, // Phone
-        { wch: 12 }, // Status
-        { wch: 10 }, // Amount
-        { wch: 30 }, // Special Instructions
-        { wch: 25 }, // Date
-      ];
-
-      const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, "Sales Report");
-
-      // 3. Trigger Download
-      XLSX.writeFile(workbook, `sales_report_${restaurant.slug || 'orders'}_${new Date().toISOString().slice(0,10)}.xlsx`);
-
-      // 4. Purge orders older than 60 days
-      const sixtyDaysAgo = new Date();
-      sixtyDaysAgo.setDate(sixtyDaysAgo.getDate() - 60);
-      const sixtyDaysAgoStr = sixtyDaysAgo.toISOString();
-
-      const { error: deleteErr } = await supabase
-        .from('orders')
-        .delete()
-        .eq('restaurant_id', restaurant.id)
-        .lt('created_at', sixtyDaysAgoStr);
-
-      if (deleteErr) throw deleteErr;
-
-      showToast("Sales Report downloaded & old history cleaned up successfully!", "success");
-      
-      // Re-fetch orders context
-      if (typeof refreshOrders === 'function') {
-        refreshOrders();
-      }
-    } catch (err) {
-      console.error(err);
-      showToast(err.message || "Failed to download and purge sales history.", "error");
-    } finally {
-      setPurging(false);
-    }
-  };
 
   // Helper to format currency
   const formatValue = (val) => {
@@ -142,14 +45,6 @@ const Dashboard = () => {
       avgOrderValue
     };
   }, [orders]);
-
-  // Calculate if we are in the last 3 days of the month
-  const isEndOfMonth = useMemo(() => {
-    const today = new Date();
-    const lastDayOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0);
-    const daysLeft = lastDayOfMonth.getDate() - today.getDate();
-    return daysLeft <= 2; // Today + 2 days = 3 days
-  }, []);
 
   if (loadingOrders) {
     return (
@@ -182,32 +77,6 @@ const Dashboard = () => {
           </p>
         </div>
       </div>
-
-      {isEndOfMonth && (
-        <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-amber-500/20 text-amber-500 rounded-lg shrink-0">
-              <Clock className="w-5 h-5" />
-            </div>
-            <div>
-              <h4 className="text-sm font-bold text-amber-500">End of Month Reminder</h4>
-              <p className="text-xs text-amber-500/80">Please download your 2-month sales report before the old records are automatically cleared.</p>
-            </div>
-          </div>
-          <button
-            onClick={handleDownloadAndPurge}
-            disabled={purging}
-            className="shrink-0 px-4 py-2 bg-amber-500 hover:bg-amber-400 text-dark-950 font-bold text-xs rounded-lg transition-colors flex items-center gap-2"
-          >
-            {purging ? (
-              <div className="w-3.5 h-3.5 border-2 border-dark-950/20 border-t-dark-950 rounded-full animate-spin" />
-            ) : (
-              <Download className="w-3.5 h-3.5" />
-            )}
-            <span>Download Now</span>
-          </button>
-        </div>
-      )}
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
         <StatCard 
@@ -295,31 +164,8 @@ const Dashboard = () => {
           </div>
         </div>
 
-        {/* Right Column: Quick Status / Tips / Optimizer */}
+        {/* Right Column: Quick Tips */}
         <div className="space-y-6">
-          <h3 className="text-lg font-bold text-slate-200">Database Storage Optimizer</h3>
-          <div className="glass-card flex flex-col gap-4 border border-dark-800/40 p-5">
-            <div className="space-y-1">
-              <h4 className="text-sm font-bold text-slate-200">Export & Clean Storage</h4>
-              <p className="text-xs text-slate-400">Download an Excel spreadsheet of all sales, and clear orders older than 2 months from Supabase to free up database limits.</p>
-            </div>
-            
-            <button
-              onClick={handleDownloadAndPurge}
-              disabled={purging}
-              className="w-full py-3 rounded-xl bg-gradient-to-tr from-brand-600 to-amber-500 hover:from-brand-500 hover:to-amber-400 text-dark-950 font-bold text-xs flex items-center justify-center gap-1.5 shadow-lg shadow-brand-500/10 transition-transform active:scale-95"
-            >
-              {purging ? (
-                <div className="w-4 h-4 border-2 border-dark-950/20 border-t-dark-950 rounded-full animate-spin" />
-              ) : (
-                <>
-                  <Download className="w-4.5 h-4.5 stroke-[2.5]" />
-                  <span>Export & Purge History</span>
-                </>
-              )}
-            </button>
-          </div>
-
           <h3 className="text-lg font-bold text-slate-200">Quick Tips</h3>
           
           <div className="glass-card flex flex-col gap-4">

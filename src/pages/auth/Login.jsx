@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { useToast } from '../../context/ToastContext';
 import { motion } from 'framer-motion';
 import { Mail, Lock, LogIn, Sparkles, Database, Download } from 'lucide-react';
 
@@ -11,7 +10,6 @@ const Login = () => {
   const [loadingForm, setLoadingForm] = useState(false);
   
   const { login, session, loading } = useAuth();
-  const { showToast } = useToast();
   const navigate = useNavigate();
 
   if (loading) {
